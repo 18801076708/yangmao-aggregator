@@ -230,161 +230,903 @@ def main():
 
 
 def render_html(data):
-    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    cats = [c for c, _ in CATEGORIES]
-    buttons = "".join(
-        f'<button class="chip" data-cat="{html.escape(c)}">{html.escape(c)}</button>'
-        for c in cats)
-    # 统一 Token：读 design-tokens.css 内联进 <style>，保持单文件离线可用
-    tokens_path = ROOT / "design-tokens.css"
-    tokens = tokens_path.read_text(encoding="utf-8") if tokens_path.exists() else ""
-    return f"""<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8">
+    from urllib.parse import urlsplit
+    from reading import MARKER, readings
+
+    # JSON 中转义所有尖括号，原文、译文只能经 textContent 写入页面。
+    payload = json.dumps(readings(data["items"]), ensure_ascii=False, separators=(",", ":"))
+    payload = payload.replace("<", "\\u003c").replace(">", "\\u003e")
+
+    tokens = (ROOT / "design-tokens.css").read_text(encoding="utf-8")
+    icons = {
+        "立减金/红包": "wallet", "API/Token": "code", "AI会员": "stars",
+        "服务器/云电脑": "cloud", "域名/托管": "globe", "免费游戏": "game",
+        "正版软件": "box", "平台会员": "crown", "优惠/兑换码": "ticket",
+    }
+    grounds = ("sage", "dark", "straw", "clay", "dusk", "plum", "olive")
+
+    beijing = timezone(timedelta(hours=8))
+
+    def icon(name):
+        return f'<svg class="icon" aria-hidden="true"><use href="#i-{name}"/></svg>'
+
+    def timestamp(value, pattern):
+        if not value:
+            return '<span class="unknown-date">日期未知</span>'
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(beijing)
+        return (f'<time datetime="{dt.isoformat()}" title="北京时间 {dt:%Y/%m/%d %H:%M}">'
+                f'{dt.strftime(pattern)}</time>')
+
+    # 仅在渲染层打标。按快照时间计算，离线阅读与同一版线上页面保持一致。
+    snapshot = datetime.fromisoformat(data["generated_at"].replace("Z", "+00:00"))
+
+    def highlight(item):
+        if not item.get("date"):
+            return ""
+        published = datetime.fromisoformat(item["date"].replace("Z", "+00:00"))
+        age = snapshot - published
+        if age > timedelta(days=7) or age < -timedelta(minutes=15):
+            return ""
+        title = item["title"]
+        text = (title + " " + (item.get("summary") or "")).lower()
+        if re.search(r"用例[：:]|评测|测评|周报|日报|【.*?】\d{4}年|\breview\b", title, re.I):
+            return ""
+        if re.search(r"抽奖|抽取|抽中|抽免单|抽微信|有机会|随机|邀约|受邀|邀请制|仅限受邀|"
+                     r"付费试用|首月[\d$]|已过期|已结束|已失效|已领完|已下架|"
+                     r"\b(expired|sold out|raffle|sweepstakes|lottery|free trial)\b", text):
+            return ""
+        checks = re.sub(r"无需绑卡|免绑卡|无需信用卡|免实名|无需实名|不自动续费|无需付费", "", text)
+        if re.search(r"绑卡|实名|自动续费|付费|先充值|开通会员|88vip|付费会员|下单|消费满|满\s*\d+\s*元?减", checks):
+            return ""
+        if re.search(r"今晚|今日截止|今天截止|tonight|today only", text):
+            if published.astimezone(beijing).date() != snapshot.astimezone(beijing).date():
+                return ""
+        if re.search(r"24\s*(小时|hours)|one day only", text) and age >= timedelta(days=1):
+            return ""
+        today = snapshot.astimezone(beijing).date()
+        posted = published.astimezone(beijing).date()
+        if re.search(r"到年底|年底截止|年末截止", text):
+            if posted.year < today.year:
+                return ""
+            if today.month == 12 and today.day >= 24:
+                return "deadline"
+        # 只解析明确标为截止的日期，不把发帖时间当作有效期。
+        end = re.search(r"(?:截止(?:至|到)?|限免至|有效期至)\s*(?:(20\d{2})[年./-])?"
+                        r"(\d{1,2})[月./-](\d{1,2})(?!\d)", text)
+        if end:
+            year, month, day = end.groups()
+            try:
+                end_year = int(year) if year else posted.year + int(posted.month == 12 and month in ("1", "01"))
+                days = (datetime(end_year, int(month), int(day)).date() - today).days
+            except ValueError:
+                return ""
+            if days < 0:
+                return ""
+            if days <= 3 and re.search(r"免费|限免|赠送|免单|free", text):
+                return "soon"
+        if re.search(r"限时免费|限免|限时免单|free for a limited time|free to keep", text):
+            return "limited"
+        if re.search(r"免绑卡|无需绑卡|无需信用卡|no credit card", text) and re.search(r"免费|free", text):
+            return "nocard"
+        if re.search(r"无门槛|无需消费|零门槛|no purchase necessary", text):
+            return "direct"
+        if re.search(r"免费领取|免费领|免费授权|free license|免费兑换|免费赠送", text):
+            return "claim"
+        if re.search(r"永久免费|长期免费|全免费|always free|free forever", text):
+            return "permanent"
+        if re.search(r"免费额度|免费调用|免费使用|免费\s*api|免费\s*(?:tokens?|credits?)|"
+                     r"每模型.{0,12}tokens?|free credits", text):
+            if re.search(r"\d[\d,.]*\s*(?:万|[km])?\s*(?:免费\s*)?(?:tokens?|次|credits?|元额度|neurons)|"
+                         r"\$\d+\s*(?:免费|credit)", title.lower()):
+                return "quota"
+        if age < timedelta(days=2) and re.search(r"\bgiveaway\b", title, re.I):
+            return "giveaway"
+        return ""
+
+    def card(item, index):
+        # RSS 文本只进入转义后的 HTML，不拼入可执行脚本或事件处理器。
+        title = '<span class="title">' + html.escape(item["title"]) + '</span>'
+        link = item["link"].strip()
+        try:
+            url = urlsplit(link)
+            valid = url.scheme in ("http", "https") and url.hostname
+        except ValueError:
+            valid = False
+        if valid:
+            title = (f'<a href="{html.escape(link, quote=True)}" target="_blank" '
+                     f'rel="noopener noreferrer">{title}{icon("arrow")}</a>')
+        category = item["category"]
+        symbol = icons.get(category, "ticket")
+        source = html.escape(item["source"])
+        if category == DEFAULT_CATEGORY:
+            symbol = ("ticket", "gift", "mail", "book")[index % 4]
+        ground = grounds[index % len(grounds)]
+        plate_class = "plate dark" if ground == "dark" else "plate"
+        reason = highlight(item)
+        ribbon = ""
+        if index == 0:
+            ribbon = '''<svg class="ribbon" viewBox="0 0 26 44" aria-hidden="true">
+              <path fill="var(--butter)" stroke="none" d="M4 3h20v38l-10-8-10 8Z"/>
+              <path d="M2 1.5h20v38l-10-8-10 8Z"/>
+            </svg>'''
+        summary = html.escape(item.get("summary") or "")
+        description = more = ""
+        if summary:
+            description = f'<p class="summary">{summary}</p>'
+            more = (
+                '<button class="more" hidden aria-expanded="false">'
+                f'<span>展开摘要</span>{icon("down")}</button>')
+        return f'''<article data-cat="{html.escape(category)}" data-reason="{reason}">
+{ribbon}
+  <div class="{plate_class}" style="--ground:var(--plate-{ground})" aria-hidden="true">
+    <span class="serial">No. {index + 1:02d}</span>
+    <svg class="sketch"><use href="#art-{symbol}"/></svg>
+  </div>
+  <div class="copy">
+    <div class="meta"><span class="tag">{html.escape(category)}</span><span class="reason" hidden></span></div>
+    <h3>{title}</h3>
+{description}
+    <div class="reading-tools">{more}<button class="original" hidden aria-pressed="false">看原文</button><span class="pending" hidden></span></div>
+    <div class="byline">
+      <span class="source">{source}</span>
+      {timestamp(item.get("date"), "%m/%d %H:%M")}
+    </div>
+  </div>
+</article>'''
+
+    chips = "".join(
+        f'<button class="chip" aria-pressed="false" data-cat="{html.escape(name)}">'
+        f'{html.escape(name)}</button>' for name, _ in CATEGORIES)
+    cards = "\n".join(card(item, i) for i, item in enumerate(data["items"]))
+    updated = timestamp(data["generated_at"], "%Y/%m/%d %H:%M")
+    return f'''<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="自动聚合公开 RSS 羊毛信息，每15分钟自动更新，未经人工核实，领取条件以官方页面为准。">
+<meta name="theme-color" content="#F0EAD8">
+<meta name="description" content="羊毛情报局，聚合公开 RSS 优惠信息，每15分钟自动更新。未经人工核实，领取条件以官方页面为准。">
 <title>羊毛情报局 · 自动聚合</title>
 <style>
 {tokens}
-*{{box-sizing:border-box}}
-html{{-webkit-text-size-adjust:100%}}
-body{{margin:0;background:var(--canvas);color:var(--ink);
-  font-family:var(--font-ui);font-size:var(--fs-body);line-height:var(--lh-body)}}
-.wrap{{max-width:var(--content-max);margin:0 auto;padding:0 var(--margin)}}
+''' + '''
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 82px }
+body, h1, h2, h3, p { margin: 0 }
+body { background: var(--paper); font: var(--aside)/1.5 var(--serif); color: var(--ink); font-synthesis: none }
+button, input { font: inherit; color: inherit; border: 0; padding: 0; background: none }
+button { cursor: pointer }
+a { color: inherit; text-decoration: none }
+a:hover, .more:hover, #reset:hover { text-decoration: underline; text-underline-offset: 3px }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 3px }
+.wrap { width: min(var(--content), 100% - 2 * var(--margin)); margin-inline: auto }
+.icon, .sketch, .brand, .ribbon, .scene {
+  fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round;
+}
+.icon { flex: none; width: 1em; height: 1em; vertical-align: middle }
+h1, h2, h3, b, .chip[aria-pressed=true] { font-weight: 700 }
+.label, .tag, .byline, .more, #count {
+  font: 500 var(--label)/1.5 var(--sans); letter-spacing: var(--tracking); color: var(--secondary);
+}
+.mast, .name, .search, .sync, .toolbar, .views, .byline, .status, .more, .meta { display: flex; align-items: center }
+.mast { padding-block: var(--s10); gap: var(--s9) }
+.name { gap: var(--s4) }
+.brand { height: 54px; width: 54px }
+h1 { font-size: var(--display); line-height: 1.15; letter-spacing: -.5px }
+.updated { display: block; margin-bottom: 3px; font-variant-numeric: tabular-nums }
+.status { margin-left: auto; gap: var(--s8) }
+.total { font: 500 var(--time)/1.3 var(--sans); color: var(--secondary); letter-spacing: .5px }
+.total b { font: bold var(--section)/1 var(--serif); color: var(--ink) }
+.sync { gap: var(--s2); color: var(--green); font-weight: 600 }
+.sync::before { content: ""; width: 7px; height: 7px; background: currentColor; border-radius: 50% }
+.search {
+  width: min(30%, 360px); height: 43px; gap: var(--s3); border-bottom: 1.5px solid var(--hairline);
+  margin-left: var(--s4);
+}
+.search:focus-within, .search:has(input:not(:placeholder-shown)) { border-color: var(--ink) }
+.search > .icon { font-size: 19px }
+input { flex: 1; width: 0; height: 100%; font: bold var(--action)/1.2 var(--serif); outline: none !important }
+input::placeholder { font: italic 400 var(--tab)/1.4 var(--serif); color: var(--secondary) }
+input::-webkit-search-cancel-button { display: none }
+#clear, .view { width: 38px; height: 38px; font-size: var(--row); flex: none }
+kbd { color: var(--secondary); font: italic var(--action) var(--serif); padding-right: 6px }
+.search:focus-within kbd { display: none }
 
-/* ---- 页眉：番茄红只用在标题气泡一处，白字只用大字 ---- */
-header{{padding:26px 0 6px}}
-.hero{{position:relative;display:inline-block;max-width:100%;
-  background:linear-gradient(135deg,var(--tomato-lit),var(--tomato) 55%);
-  border-radius:19px 14px 16px 14px/14px 18px 14px 17px;
-  box-shadow:var(--shadow-bubble);
-  padding:18px var(--bubble-padding-hero) 16px;margin-bottom:var(--tail-hero)}}
-.hero::after{{content:"";position:absolute;left:34px;bottom:calc(-1 * var(--tail-hero) + 12px);
-  width:30px;height:var(--tail-hero);background:var(--tomato);
-  clip-path:polygon(0 0,100% 0,18% 100%);border-radius:var(--radius-tail)}}
-h1{{margin:0;font-family:var(--font-rounded);font-weight:900;
-  font-size:clamp(34px,9vw,var(--fs-quote-hero));line-height:var(--lh-quote);
-  color:var(--on-tomato);letter-spacing:0}}
-.meta{{margin:2px 0 0 6px;font-size:var(--fs-attribution);color:var(--secondary)}}
+/* 头条贴纸与手绘插图 */
+.lead {
+  display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 4%; align-items: center; margin-bottom: var(--s4);
+}
+.scene { width: 100%; height: 188px }
+.lead article {
+  position: relative; background: var(--sticker); border: var(--sticker-edge); box-shadow: var(--sticker-shadow);
+  border-radius: var(--radius-hero); padding: var(--s8); gap: var(--s9); align-items: center;
+}
+.lead .plate { width: 100px; transform: rotate(-3deg); margin-left: 3px }
+.lead .tag { color: var(--ink) }
+.lead .meta::before { content: "最新收录"; font: 600 var(--label)/1.5 var(--sans); letter-spacing: .5px }
+.lead .meta { justify-content: flex-start; gap: var(--s3); margin-right: var(--s10) }
+.lead .tag::before { content: "·"; margin-right: var(--s3) }
+.lead h3 { font-size: var(--heading); margin-block: 6px }
+.lead .byline { margin-top: var(--s5) }
+.ribbon { display: none }
+.lead .ribbon { display: block; position: absolute; width: 25px; height: 44px; top: -9px; right: 22px }
 
-/* ---- 搜索 + 筛选：玻璃胶囊，选中只加粗不变色 ---- */
-.controls{{position:sticky;top:0;z-index:9;padding:14px 0 12px;
-  background:linear-gradient(var(--canvas) 78%,transparent)}}
-.search{{display:block;width:100%;appearance:none;border:0;outline:0;
-  background:var(--glass-strong);backdrop-filter:blur(14px) saturate(1.4);
-  -webkit-backdrop-filter:blur(14px) saturate(1.4);
-  border-radius:var(--radius-pill);box-shadow:var(--shadow-strip);
-  padding:13px 20px;font:400 var(--fs-body)/1.2 var(--font-ui);color:var(--ink)}}
-.search::placeholder{{color:var(--secondary)}}
-.search:focus-visible{{box-shadow:0 0 0 2px var(--ink)}}
-.chips{{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;
-  margin-top:10px;padding:6px;border-radius:var(--radius-pill);
-  background:var(--glass);backdrop-filter:blur(14px) saturate(1.4);
-  -webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:var(--shadow-strip)}}
-.chips::-webkit-scrollbar{{display:none}}
-.chip{{flex:0 0 auto;border:0;background:transparent;cursor:pointer;
-  border-radius:var(--radius-pill);padding:7px 13px;
-  font:400 var(--fs-attribution)/1.2 var(--font-ui);color:var(--ink)}}
-.chip.on{{font-weight:700}}
-.chip:focus-visible{{outline:2px solid var(--ink);outline-offset:-2px}}
+/* 分类一律为文字标签。屏幕窄时分行，避免首尾被遮盖。 */
+.filters { z-index: 2; position: sticky; top: 0; background: var(--paper) }
+.chips {
+  display: flex; flex-wrap: wrap; align-items: center; column-gap: clamp(20px, 2.4vw, 36px);
+  padding-block: var(--s3) var(--s5); border-bottom: var(--rule);
+}
+.chip { font: italic var(--tab)/1.3 var(--serif); color: var(--secondary); white-space: nowrap; min-height: 40px }
+.chip[aria-pressed=true] { color: var(--ink); font-style: normal }
+.chip, .view { position: relative }
+.chip[aria-pressed=true]::after, .view[aria-pressed=true]::after, .empty p::after {
+  content: ""; display: block; height: 6px;
+  background: var(--wave) repeat-x left center;
+}
+.chip[aria-pressed=true]::after { position: absolute; inset: auto 0 1px }
+.toolbar { justify-content: space-between; margin-block: var(--s7) var(--s5) }
+h2 { font-size: var(--section); line-height: 1.3 }
+#feeds { display: flex; align-items: center; gap: var(--s9); flex-wrap: wrap }
+.feed {
+  display: inline-flex; gap: var(--s2); align-items: center; position: relative;
+  font: inherit; font-weight: 500; color: var(--secondary); min-height: 44px;
+}
+.feed[aria-pressed=true], .feed:hover { color: var(--ink) }
+.feed[aria-pressed=true] { font-weight: 700 }
+.feed[aria-pressed=true]::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 6px;
+  background: var(--wave) repeat-x left center;
+}
+.feed .icon { width: 1em; height: 1em; color: var(--ink) }
+#count { font-size: var(--time) }
+.reason { font: 600 var(--time)/1.5 var(--sans); color: var(--warm-ink) }
+.reason::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px;
+  border: 1px solid var(--ink); border-radius: 50%; background: var(--butter) }
+#list .meta { flex-wrap: wrap }
+#focus-note { color: var(--secondary); margin: 0 0 var(--s8); font-size: var(--aside) }
+@media (max-width:699px) {
+  #feeds { gap: var(--s4); font-size: var(--action) }
+  #feeds .feed { gap: var(--s1) }
+}
+.views { gap: var(--s2) }
+.view { color: var(--secondary); font-size: 19px }
+.view[aria-pressed=true], .chip:hover, .view:hover { color: var(--ink) }
+.view[aria-pressed=true]::after { width: 22px; position: absolute; left: 8px; bottom: -1px }
+#list {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
+  column-gap: clamp(24px, 3vw, 44px); row-gap: var(--s8);
+}
+article { display: flex; min-width: 0; gap: var(--s6); align-items: flex-start; overflow-wrap: anywhere }
+.copy { min-width: 0; flex: 1 }
+#list .copy { display: flex; align-self: stretch; flex-direction: column }
+#list .byline { margin-top: auto; padding-top: var(--s3) }
+.more { align-self: flex-start }
+#list article { padding-bottom: var(--s8); position: relative; --size: 80px }
+#list article::after {
+  content: ""; position: absolute; bottom: 0; left: calc(var(--size) + var(--s6)); right: 0; border-bottom: var(--rule);
+}
+.plate {
+  flex: none; position: relative; width: var(--size); aspect-ratio: 3/4;
+  background: var(--ground); color: var(--ink); --subject: var(--sheet);
+  border: var(--plate-edge); border-radius: var(--radius-plate); box-shadow: var(--plate-shadow);
+}
+.dark { color: var(--butter); --subject: var(--dark-subject) }
+.plate::before { content: ""; position: absolute; inset: 5px; border: .9px solid; opacity: .55; border-radius: 4px }
+.serial { position: absolute; top: 10%; width: 100%; text-align: center; font: italic var(--label)/1.4 var(--serif) }
+.sketch { position: absolute; width: 82%; left: 9%; top: 26%; height: 65%; stroke-width: 2 }
+.meta { justify-content: space-between; gap: var(--s2) }
+.tag { color: var(--secondary); font-weight: 600 }
+h3 { text-wrap: pretty; font-size: var(--row); line-height: 1.35; margin: var(--s1) 0 6px }
+h3 a { position: relative; display: block; padding-right: 19px }
+a .icon { position: absolute; right: 0; top: .25em; font-size: 14px }
+.lead a .icon { font-size: 16px }
+.lead h3 { margin-right: 12px }
+.summary {
+  color: var(--secondary); font: italic var(--aside)/1.55 var(--serif);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.summary.open { display: block }
+.more { gap: var(--s1); color: var(--warm-ink); padding: 5px 0; font-size: var(--time) }
+.more[aria-expanded=true] .icon { transform: rotate(180deg) }
+.byline { gap: var(--s1) var(--s3); justify-content: space-between; flex-wrap: wrap; margin-top: var(--s3) }
+.byline time { font-size: var(--time); letter-spacing: 0; font-variant-numeric: tabular-nums }
+.source { overflow-wrap: anywhere }
+#list.rows { grid-template-columns: minmax(0,1fr) }
+#list.rows article { --size: 40px }
+.rows .plate { border-radius: var(--radius-row); box-shadow: var(--small-shadow) }
+.rows .plate::before, .rows .serial { display: none }
+.rows .sketch { height: 100%; top: 0 }
+.empty {
+  max-width: 440px; margin: 48px auto; padding: var(--s10) var(--s6); text-align: center;
+  background: var(--sticker); transform: rotate(-1.4deg); box-shadow: var(--sticker-shadow);
+  border: var(--sticker-edge); border-radius: var(--radius-note);
+}
+.empty > .icon { font-size: var(--heading); margin-bottom: var(--s3) }
+.empty p { font: bold var(--action)/1.5 var(--hand) }
+.empty p::after { width: 76px; margin: var(--s2) auto var(--s6) }
+#reset { color: var(--warm-ink); padding: var(--s2); font: italic var(--tab) var(--serif) }
+footer { text-align: center; padding-block: 42px; color: var(--secondary); font: var(--time)/1.8 var(--sans); text-wrap: balance }
+#top {
+  position: fixed; bottom: max(20px,env(safe-area-inset-bottom)); right: 20px; z-index: 1;
+  width: 38px; height: 38px; background: var(--sticker); border: 1.5px solid var(--ink);
+  border-radius: var(--round); font-size: var(--row);
+}
+@media(max-width:1099px) {
+  :root { --margin: 3.5vw }
+  #list { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .status { flex-direction: column; gap: 4px; align-items: flex-end }
+  .mast { gap: var(--s6) }
+  .lead { grid-template-columns: minmax(0,1.75fr) minmax(0,1fr); gap: 3% }
+  .lead article { padding: var(--s6); gap: var(--s6) }
+  .lead .plate { width: 92px }
+  .chips { column-gap: var(--s8) }
+}
+@media(max-width:979px) {
+  .filters { position: static }
+  .chips { justify-items: start; justify-content: space-between; display: grid; grid-template-columns: repeat(5,auto) }
+  .search { width: 34% }
+  kbd { display: none }
+  .lead { grid-template-columns: minmax(0,1fr) }
+  .scene { display: none }
+  .lead .byline { margin-top: var(--s3) }
+}
+@media(max-width:699px) {
+  :root { --margin: 20px; --display: 22px; --label: 10px; --section: 20px }
+  .wrap { max-width: 560px }
+  .mast { flex-wrap: wrap; padding-block: var(--s8) var(--s9); gap: var(--s3) var(--s1) }
+  .brand { width: 40px; height: 40px }
+  .updated, .sync { font-size: var(--fine) }
+  .name { gap: var(--s3) }
+  .total b { font-size: var(--row) }
+  .search { margin: 0; width: 100%; height: 39px }
+  .lead { margin-bottom: var(--s2) }
+  .lead .plate { width: clamp(84px, 21.5vw, 92px); margin: 0 }
+  .lead h3 { font-size: var(--row); margin-right: 0 }
+  .lead a .icon { top: .2em; font-size: 14px }
+  .lead .ribbon { height: 36px; top: -8px; right: 14px }
 
-/* ---- 气泡卡片：手切彩纸，边角微歪（不对称圆角），不旋转整卡 ---- */
-main{{padding:10px 0 8px}}
-.grid{{display:grid;grid-template-columns:1fr;gap:26px var(--bubble-gap)}}
-.item{{min-width:0}}
-.card{{position:relative;height:100%;
-  padding:var(--bubble-padding-v) var(--bubble-padding) 16px;
-  box-shadow:var(--shadow-bubble)}}
-.card::after{{content:"";position:absolute;bottom:calc(-1 * var(--tail) + 8px);
-  width:30px;height:var(--tail);clip-path:polygon(0 0,100% 0,22% 100%)}}
-/* 颜色轮换 butter / sky / pink，左上 sheen 用 lit 变体 */
-.item:nth-child(3n+1) .card{{background:linear-gradient(135deg,var(--butter-lit),var(--butter) 55%)}}
-.item:nth-child(3n+2) .card{{background:linear-gradient(135deg,var(--sky-lit),var(--sky) 55%)}}
-.item:nth-child(3n)   .card{{background:linear-gradient(135deg,var(--pink-lit),var(--pink) 55%)}}
-.item:nth-child(3n+1) .card::after{{background:var(--butter)}}
-.item:nth-child(3n+2) .card::after{{background:var(--sky)}}
-.item:nth-child(3n)   .card::after{{background:var(--pink)}}
-/* 三种边角漂移变体轮换，邻居不同 */
-.item:nth-child(3n+1) .card{{border-radius:14px 16px 18px 14px/19px 14px 15px 16px}}
-.item:nth-child(3n+2) .card{{border-radius:18px 14px 14px 17px/14px 17px 19px 14px}}
-.item:nth-child(3n)   .card{{border-radius:16px 18px 15px 14px/17px 14px 14px 18px}}
-/* 对话式左右交错：尾巴方向与留白镜像 */
-.item:nth-child(odd) .card{{margin-right:26px}}
-.item:nth-child(odd) .card::after{{left:34px}}
-.item:nth-child(even) .card{{margin-left:26px}}
-.item:nth-child(even) .card::after{{right:34px;clip-path:polygon(0 0,100% 0,78% 100%)}}
-.tag{{display:block;font-family:var(--font-rounded);font-weight:900;
-  font-size:var(--fs-attribution);line-height:1;color:var(--ink);margin-bottom:8px}}
-.card a{{display:block;color:var(--ink);text-decoration:none;
-  font-family:var(--font-rounded);font-weight:700;
-  font-size:21px;line-height:1.28;overflow-wrap:anywhere}}
-.card a:hover{{text-decoration:underline;text-underline-offset:3px}}
-.card a:focus-visible{{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}}
-.sum{{margin-top:8px;font-size:var(--fs-attribution);line-height:1.45;
-  color:rgba(22,35,74,.82);overflow-wrap:anywhere}}
-.attribution{{margin:calc(var(--tail) - 4px) 6px 0;font-size:var(--fs-attribution);
-  line-height:1.2;color:var(--secondary);overflow-wrap:anywhere}}
-.item:nth-child(even) .attribution{{text-align:right}}
-.empty{{grid-column:1/-1;text-align:center;color:var(--secondary);
-  font-size:var(--fs-subtitle);padding:48px 0}}
-footer{{text-align:center;font-size:var(--fs-annotation);color:var(--secondary);
-  padding:26px var(--margin) 40px;line-height:1.7}}
+  .lead .meta { gap: 6px }
+  .lead .tag::before { margin-right: 6px }
+  .lead .byline { font-size: var(--fine); margin-top: var(--s2) }
+  .lead .summary { -webkit-line-clamp: 2 }
+  .chips { display: flex; gap: 0 var(--s7); padding-block: var(--s2) var(--s3); justify-content: flex-start }
+  .chip { font-size: var(--tab); min-height: 38px }
+  .toolbar { margin-block: var(--s6) var(--s5) }
+  #list { grid-template-columns: minmax(0,1fr) }
+  #list article { --size: 80px }
+  .views { display: none }
+  .more { min-height: 34px }
+}
+@media(max-width:369px) {
+  :root { --margin: 16px }
+  .name { gap: var(--s2) }
+  .label { letter-spacing: 0 }
+  .brand { width: 34px; height: 34px }
+  .lead article { padding: var(--s4); gap: var(--s4) }
+  .lead .plate { width: 66px }
+  .lead .plate::before, .lead .serial { display: none }
+  .lead .sketch { height: 100%; top: 0 }
+  .lead .meta { margin-right: 15px; flex-wrap: wrap }
+  .lead .ribbon { right: 8px }
+  #list article { --size: 40px }
+  #list .plate::before, #list .serial { display: none }
+  #list .plate { border-radius: var(--radius-row); box-shadow: var(--small-shadow) }
+  #list .sketch { height: 100%; top: 0 }
+}
+/* 阅读语言与单条原文切换 */
+.languages, .reading-tools { display: flex; align-items: center; gap: var(--s4) }
+.languages { flex: none; margin-left: var(--s1) }
+.languages .icon { font-size: var(--row) }
+.languages button {
+  position: relative; color: var(--secondary); font: italic var(--tab) var(--serif);
+  white-space: nowrap; height: 40px;
+}
+.languages button[aria-pressed=true] { color: var(--ink); font-style: normal; font-weight: 700 }
+.languages button[aria-pressed=true]::after {
+  content: ""; position: absolute; inset: auto 0 1px; height: 6px;
+  background: var(--wave) repeat-x left center;
+}
+.reading-tools { flex-wrap: wrap; gap: 0 var(--s5) }
+.original { font: 500 var(--time)/1.5 var(--sans); padding: 5px 0; color: var(--secondary) }
+.original:hover { text-decoration: underline; text-underline-offset: 3px }
+.pending { color: var(--secondary); font-size: var(--time) }
+.translation-note { margin-top: var(--s10); color: var(--secondary); text-align: center; font-size: var(--time) }
+footer { padding-top: var(--s3) }
+:lang(en) .lead .meta::before { content: "Latest" }
+html[lang=en] .chips { column-gap: clamp(14px, 1.6vw, 26px) }
+html[lang=en] .search input::placeholder { font-size: var(--aside) }
+@media(max-width: 1099px) {
+  .mast { gap: var(--s4) }
+  .search { flex: 1; min-width: 0; margin-left: 0 }
+  .languages { gap: var(--s2) }
+  html[lang=en] .chips { display: grid; grid-template-columns: repeat(5,auto); justify-content: space-between; justify-items: start }
+  html[lang=en] .chips { row-gap: 2px }
+}
+@media(max-width: 820px) {
+  .mast { display: grid; grid-template-columns: 1fr auto }
+  .search { width: 100% }
+  .languages { justify-content: flex-end; gap: var(--s3) }
+}
+@media(max-width: 699px) {
+  .mast { gap: var(--s2) var(--s3) }
+  .languages { gap: var(--s2) }
+  html[lang=en] .chips { display: grid; grid-template-columns: repeat(5,auto); justify-content: space-between; justify-items: start }
+  .languages button { font-size: var(--aside) }
+  .original { min-height: 34px }
+  .reading-tools { gap: 0 var(--s3) }
+  input::placeholder, html[lang=en] .search input::placeholder { font-size: var(--time) }
+  .search { gap: 6px }
+  .search > .icon { font-size: var(--row) }
+  .status { text-align: right }
+  .sync { white-space: nowrap }
+  html[lang=en] .chip { font-size: var(--aside) }
+  html[lang=en] .chips { display: flex; justify-content: flex-start; column-gap: var(--s7) }
+}
+@media(max-width: 389px) {
+  .languages .icon { display: none }
+  html[lang=en] .name { gap: 6px }
+  html[lang=en] h1 { font-size: var(--action) }
+  html[lang=en] .sync { font-size: 9px; letter-spacing: 0; gap: 4px }
+  html[lang=en] .updated { font-size: 9px; letter-spacing: 0 }
+  html[lang=en] .brand { width: 30px; height: 30px }
+  .lead .meta { flex-wrap: wrap }
+  .lead .tag::before { content: none }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <symbol id="art-ticket" viewBox="0 0 80 80">
+    <g transform="rotate(-16 40 40)">
+      <path fill="var(--subject)" d="M6 19h68v14c-10 0-10 15 0 15v14L6 61V48c11 0 11-15 0-15Z"/>
+      <path d="M50 19v6m0 5v6m0 5v6m0 5v9M24 50l16-20"/>
+      <circle cx="26" cy="34" r="4"/><circle cx="38" cy="46" r="4"/>
+      <path stroke-width="1.2" d="M55 29h13m-13 4h8m-8 20 5-9m-3 13 7-13m-3 13 6-10m-2 10 4-7"/>
+    </g>
+  </symbol>
+  <symbol id="art-wallet" viewBox="0 0 80 80">
+    <path fill="var(--subject)" d="M12 23 55 8l4 19H12Zm-6 8q-1-10 10-10l48 1v39L13 64q-7 0-7-7Z"/>
+    <path d="M7 26q1 6 10 5l49-1M17 26l40 1" />
+    <path fill="var(--subject)" d="M68 38q-22-3-22 7-1 10 21 8l4-1V39Z"/>
+    <circle cx="55" cy="45" r="2.5" fill="currentColor"/>
+    <path stroke-width="1.1" d="m11 58 3-6m0 7 5-8m0 8 6-10m-1 10 6-10m-1 10 6-10m-2 10 6-10m-2 10 6-9m-1 9 4-6"/>
+  </symbol>
+  <symbol id="art-code" viewBox="0 0 80 80">
+    <path fill="var(--subject)" d="m8 18 9-6 51 2q4 0 4 5l-2 40-9 7L8 64Z"/>
+    <path d="m9 18 53 2-1 46M62 20l8-5M9 30l52 1M15 24h1m5 0h1m5 0h1"/>
+    <path stroke-width="2.8" d="m25 41-7 6 7 6m18-12 7 6-7 6M38 38l-7 18"/>
+    <path stroke-width="1.2" d="m64 38 5-9m-5 15 5-9m-5 15 5-9m-5 15 5-9m-5 14 5-9"/>
+  </symbol>
+  <symbol id="art-stars" viewBox="0 0 80 80">
+    <g transform="rotate(6 40 40)">
+      <path fill="var(--subject)" d="M16 28q-11 3-10 15 1 9 12 8m46-24q11 2 10 15 0 9-10 9M14 30q0-10 11-10h29q12 0 12 13v15q0 12-11 12H25q-10 0-11-12Z"/>
+      <path d="M40 19V9m-9 42q9 7 17 0"/>
+      <circle cx="40" cy="7" r="4" fill="var(--subject)"/>
+      <rect x="20" y="28" width="40" height="17" rx="8" fill="currentColor"/>
+      <path stroke="var(--subject)" stroke-width="4" d="M32 35v4m16-4v4"/>
+      <path stroke-width="1.1" d="m47 58 6-10m-2 10 6-10m-2 10 6-11m-1 9 4-7"/>
+    </g>
+  </symbol>
+  <symbol id="art-cloud" viewBox="0 0 80 80">
+    <path fill="var(--subject)" d="M8 48C2 34 11 21 24 23q5-17 21-14 13 2 16 18 17 4 12 20-3 9-14 9l-37 1Q11 57 8 48Z"/>
+    <path stroke-width="1.2" d="m38 53 5-9m0 9 6-11m-1 11 6-11m-1 11 7-12m-2 12 6-12m-1 11 6-11"/>
+    <path d="M18 39q2-9 12-11m-12 36h44m-38 5h19m6 0h6"/>
+  </symbol>
+  <symbol id="art-globe" viewBox="0 0 80 80">
+    <g transform="rotate(-22 40 36)">
+      <circle cx="40" cy="35" r="25" fill="var(--subject)"/>
+      <ellipse cx="40" cy="35" rx="12" ry="25"/>
+      <path d="M16 35h48M20 21q22 7 39 0M20 49q18-7 39 0M40 10V4c44 0 44 62 0 62v-6"/>
+      <path stroke-width="1" d="m39 58 5-10m0 9 6-11m-1 10 5-9m-1 7 4-6"/>
+    </g>
+    <path d="M41 64v6m-16 3q13-5 31 0Z"/>
+  </symbol>
+  <symbol id="art-game" viewBox="0 0 80 80">
+    <g transform="rotate(-11 40 40)">
+      <path fill="var(--subject)" d="M7 47C11 20 18 15 32 22h17q19-10 24 26 4 28-16 10l-8-8H31Q0 79 7 47Z"/>
+      <path d="M17 34h5v-6h6v6h5v6h-5v5h-6v-5h-5Z" fill="currentColor"/>
+      <circle cx="51" cy="39" r="3"/><circle cx="60" cy="33" r="3"/>
+      <path d="M37 42h6m-6-5h6"/>
+      <path stroke-width="1.1" d="m53 50 4-7m-1 10 5-9m-2 12 7-12m-4 15 7-12m-4 14 6-10m-3 11 4-7"/>
+    </g>
+  </symbol>
+  <symbol id="art-box" viewBox="0 0 80 80">
+    <path fill="var(--subject)" d="m10 23 33-13 28 12-1 37-34 12-26-14Z"/>
+    <path d="m10 23 26 12 35-13M36 35v36M22 28l34-13m-34 13v13l6 3V31l34-13"/>
+    <path stroke-width="1.2" d="m39 48 6-12m-6 19 11-20M39 62l17-30M42 64l20-34M48 62l19-32M54 60l13-23m-7 21 7-13m-2 12 2-6"/>
+  </symbol>
+  <symbol id="art-crown" viewBox="0 0 80 80">
+    <g transform="rotate(8 40 40)">
+      <path fill="var(--subject)" d="m9 24 18 13 12-22 13 22 19-16-8 39q-23 5-46 0Z"/>
+      <circle cx="9" cy="23" r="4" fill="var(--subject)"/><circle cx="39" cy="14" r="4" fill="var(--subject)"/>
+      <circle cx="71" cy="20" r="4" fill="var(--subject)"/>
+      <path d="M16 52q22 5 48-1M39 32l6 8-6 8-6-8Z"/>
+      <path stroke-width="1.2" d="m44 60 3-6m1 6 3-6m1 6 4-7m0 6 4-7m0 7 4-7"/>
+    </g>
+  </symbol>
+  <symbol id="art-book" viewBox="0 0 80 80">
+    <g transform="rotate(-13 40 40)">
+      <path fill="var(--subject)" d="M18 11q0-5 9-5h37v57l-6 6H25q-7-1-7-6Z"/>
+      <path d="M18 15q1-5 9-4h32v57M59 11l5-5M26 11v57M34 33h17m-17 6h10M34 21h17v6H34Z"/>
+      <path stroke-width="1.2" d="m31 65 5-9m0 9 6-11m-1 11 7-12m-2 12 8-14m-3 14 5-9m5 9 1-49"/>
+    </g>
+  </symbol>
+  <symbol id="art-mail" viewBox="0 0 80 80">
+    <g transform="rotate(8 40 40)">
+      <path fill="var(--subject)" d="m7 27 33-20 33 21-1 35H7Z"/>
+      <path fill="var(--subject)" d="M17 32V14h46v20L40 50Z"/>
+      <path d="m7 27 33 23 33-22M8 62l24-17m16 0 24 18M26 22h28m-28 6h17"/>
+      <path stroke-width="1.2" d="m28 60 5-8m0 8 4-7m1 7 4-7m1 7 5-9m0 9 4-7m0 7 3-5m1 5 2-3"/>
+    </g>
+  </symbol>
+  <symbol id="art-gift" viewBox="0 0 80 80">
+    <path fill="var(--subject)" d="M13 28h54l-2 39H14Z"/>
+    <path fill="var(--subject)" d="M8 24h64v12H8Zm31 0C4 24 21-9 39 24c21-34 35-3 0 0Z"/>
+    <path d="M34 24v43m11-43v43"/>
+    <path stroke-width="1.2" d="m47 52 7-13m-7 20 11-20M49 64l14-25M54 64l9-17m-4 17 4-9"/>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-clear" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></symbol>
+</defs>
+</svg>
+<header class="wrap">
+  <div class="mast">
+    <div class="name">
+      <svg class="brand" viewBox="0 0 54 54" aria-hidden="true">
+        <circle cx="29" cy="29" r="24" stroke="none" fill="var(--butter)"/>
+        <circle cx="26" cy="26" r="24"/>
+        <path d="M16 24q-12-6-8 1 2 4 8 3 0 13 10 13t10-14q8 0 8-5-1-3-9 1" fill="currentColor"/>
+        <path d="M14 21q-5-6 2-8 1-6 8-3 6-6 9 1 7-1 6 6 6 7-3 8-4 4-9 0-7 5-10 0-6 1-3-4Z" fill="var(--sheet)"/>
+        <path stroke="var(--paper)" d="M21 30h1m8 0h1m-7 5q2 2 4 0"/>
+      </svg>
+      <div>
+        <span class="updated label">更新于 ''' + updated + '''</span>
+        <h1>羊毛情报局</h1>
+      </div>
+    </div>
+    <div class="status">
+      <span class="total">共 <b>''' + str(data["total"]) + '''</b> 条情报</span>
+      <span class="sync label">每15分钟自动更新</span>
+    </div>
+    <div class="search" role="search">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="q" type="search" placeholder="搜索标题、摘要或来源" aria-label="搜索标题、摘要或来源" aria-keyshortcuts="/" autocomplete="off">
+      <kbd aria-hidden="true">/</kbd>
+      <button id="clear" aria-label="清空搜索" hidden><svg class="icon" aria-hidden="true"><use href="#i-clear"/></svg></button>
+    </div>
+    <div class="languages" role="group" aria-label="阅读语言">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>
+      <button lang="zh-CN" data-lang="zh" aria-pressed="true">中文</button>
+      <button lang="en" data-lang="en" aria-pressed="false">English</button>
+    </div>
+  </div>
+  <div class="lead" hidden>
+    <svg class="scene" viewBox="0 0 450 180" aria-hidden="true">
+  <defs>
+    <path id="spark" d="M-6 0H6M0-7V7m-4-11 8 8m-8 0 8-8"/>
+    <g id="coin">
+      <path fill="var(--paper)" d="M-30 0v8c0 11 60 11 60 0V0Z"/>
+      <ellipse rx="30" ry="8" fill="var(--paper)"/>
+      <path stroke-width="1" d="m2 15 3-7m1 7 3-7m1 7 3-8m1 7 3-7m1 7 3-8m1 7 3-8m1 6 3-7"/>
+    </g>
+    <path id="voucher" d="M-64-36h128v24c-17 0-17 24 0 24v24H-64V12c17 0 17-24 0-24Z"/>
+  </defs>
+  <path d="M5 139q172-3 438 0M29 145q84 2 190 0m46 0q78 2 152 0M43 160l366-1"/>
+  <path stroke-width="1" d="M35 139l-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20m20-20-12 20"/>
+  <use href="#spark" x="46" y="64"/><use href="#spark" x="208" y="26"/>
+  <use href="#spark" transform="translate(392 50) scale(1.2)"/>
+  <path stroke-width="3" d="M58 53h.2m1 11h.1m8-8h.2M381 34h.1m-11 5h.2M136 27h.1m-11 3h.1"/>
+  <!-- 趴在桌沿的绵羊 -->
+  <path fill="var(--sheet)" d="M216 134Q197 116 215 99Q201 77 225 70Q219 48 241 44Q235 21 259 23Q272 2 291 19Q312 0 324 22Q348 13 350 39Q374 39 369 62Q395 71 379 92Q399 112 375 122Q370 146 346 135Z"/>
+  <path stroke-width="1.1" d="m317 135 13-23m-8 23 14-25m-8 26 15-26m-9 25 14-25m-8 26 15-26m-9 24 16-26m-9 26 15-27m-9 28 15-27m-8 25 10-18m-4 9 8-14"/>
+  <path fill="currentColor" d="M249 60q-43-21-35 0 6 14 34 13 3 39 41 38 34 0 40-38c50-2 47-36-1-15Q284 44 249 60Z"/>
+  <path fill="var(--sheet)" d="M240 52q-12 11 4 17 9 10 19-1 15 13 25-2 14 14 24 1 15 11 22-2 12-5 3-16"/>
+  <path d="M264 45q1 7 10 3m21-17q5 7 12 1m47 53 4-6m2 10 3-5"/>
+  <g stroke="var(--paper)" stroke-width="1.5">
+    <ellipse cx="274" cy="82" rx="5.5" ry="3" fill="var(--paper)"/>
+    <ellipse cx="303" cy="82" rx="5.5" ry="3" fill="var(--paper)"/>
+    <path d="M283 93q5 5 10 0m-5 3v4m-6-1q4 5 6 1 4 4 7 0"/>
+  </g>
+  <path stroke-width="3.5" d="M272 81v2m29-2v2"/>
+  <path fill="currentColor" d="M314 121q-22 17-9 24 15 7 32-18m-90-14q-25 21-16 30 13 9 31-15"/>
+  <g transform="translate(159 87) rotate(-17)">
+    <use href="#voucher" fill="var(--paper)" stroke="none"/>
+    <use href="#voucher" fill="var(--butter)" transform="translate(4 3)" stroke="none"/>
+    <use href="#voucher"/>
+    <path stroke-dasharray="5 5" d="M28-35v70"/>
+    <path d="M-34 19 4-19" stroke-width="4"/>
+    <circle cx="-30" cy="-13" r="8"/><circle cx="0" cy="13" r="8"/>
+    <path stroke-width="1.1" d="M35-23h21m-21 5h15m-15 5h9m-10 30 6-11m-6 19L44 7m-8 24L48 9m-6 22 10-18m-5 18 9-16m-4 16 8-14m-3 14 3-6"/>
+  </g>
+  <use href="#coin" x="72" y="123"/><use href="#coin" x="67" y="114"/><use href="#coin" x="71" y="105"/>
+  <use href="#coin" x="383" y="123"/><use href="#coin" x="378" y="114"/>
+  <path d="M49 105q20-12 49-2-4 8-24 9-16 0-25-7m305 8q19-9 48-2-5 8-23 9-15 0-25-7" fill="var(--butter)" stroke="none"/>
+  <path d="m149 13 5 15m-23 12-12-6m55-20-3 11" stroke-width="2.3"/>
+</svg>
 
-/* ---- 桌面：多列网格，页眉与控件适配宽屏 ---- */
-@media (min-width:700px){{
-  header{{padding-top:40px}}
-  .controls{{display:grid;grid-template-columns:minmax(260px,420px) 1fr;
-    gap:12px;align-items:center}}
-  .chips{{margin-top:0}}
-  .grid{{grid-template-columns:repeat(2,1fr);gap:30px 18px}}
-  .item:nth-child(odd) .card{{margin-right:18px}}
-  .item:nth-child(even) .card{{margin-left:18px}}
-  .card a{{font-size:var(--fs-section)}}
-}}
-@media (min-width:1080px){{
-  .grid{{grid-template-columns:repeat(3,1fr)}}
-}}
-@media (prefers-reduced-motion:reduce){{*{{transition:none!important}}}}
-</style></head><body>
-<div class="wrap">
-<header>
-  <div class="hero"><h1>羊毛情报局</h1></div>
-  <p class="meta" id="meta"></p>
+  </div>
 </header>
-<div class="controls">
-  <input class="search" id="q" type="search" placeholder="搜索：立减金 / Token / 会员 / 游戏…" aria-label="搜索羊毛">
-  <nav class="chips" aria-label="分类筛选"><button class="chip on" data-cat="">全部</button>{buttons}</nav>
-</div>
-<main><div class="grid" id="list"></div></main>
-</div>
-<footer>自动聚合公开 RSS，未经人工核实，领取条件以官方页面为准。<br>绑卡、实名、自动续费等请自行判断，本站不代领、不收集个人信息。</footer>
+<nav class="filters" aria-label="分类筛选">
+  <div class="wrap chips">
+    <button class="chip" aria-pressed="true" data-cat="">全部</button>
+    ''' + chips + '''
+  </div>
+</nav>
+<main class="wrap">
+  <div class="toolbar">
+    <h2 id="feeds">
+      <button class="feed" id="focus" aria-pressed="false" aria-controls="list">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path fill="var(--butter)" stroke="none" transform="translate(2 1.6)" d="m11 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/>
+          <path d="m11 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/>
+        </svg><span>重点关注</span>
+      </button>
+      <button class="feed" id="latest" aria-pressed="true" aria-controls="list">最新情报</button>
+      <span id="count" role="status"></span>
+    </h2>
+    <div class="views" role="group" aria-label="显示方式">
+      <button class="view" aria-label="网格视图" title="网格视图" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></button>
+      <button class="view" aria-label="列表视图" title="列表视图" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></button>
+    </div>
+  </div>
+  <p id="focus-note" hidden></p>
+  <div id="list">
+''' + cards + '''
+  </div>
+  <div class="empty" hidden>
+    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+    <p>没有匹配的情报，换个关键词或分类试试</p>
+    <button id="reset">清除筛选</button>
+  </div>
+</main>
+<p class="wrap translation-note"></p>
+<footer class="wrap">自动聚合公开 RSS，未经人工核实，领取条件以官方页面为准；<wbr>绑卡、实名、自动续费等请自行判断，本站不代领、不收集个人信息。</footer>
+<button id="top" aria-label="返回顶部" title="返回顶部" hidden><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
+''' + MARKER + payload + '''</script>
 <script>
-const DATA = {payload};
-let cat = "", q = "";
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
-  ({{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}}[c]));
-const fmt = s => s ? new Date(s).toLocaleString("zh-CN", {{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}}) : "";
-document.getElementById("meta").textContent =
-  `共 ${{DATA.total}} 条 · 更新于 ${{new Date(DATA.generated_at).toLocaleString("zh-CN")}}（每15分钟自动更新）`;
-function render() {{
-  const items = DATA.items.filter(i =>
-    (!cat || i.category === cat) &&
-    (!q || (i.title + i.summary + i.source).toLowerCase().includes(q)));
-  document.getElementById("list").innerHTML = items.length ? items.map(i => `
-    <article class="item"><div class="card">
-      <span class="tag">${{esc(i.category)}}</span>
-      <a href="${{esc(i.link)}}" target="_blank" rel="noopener noreferrer">${{esc(i.title)}}</a>
-      ${{i.summary ? `<div class="sum">${{esc(i.summary)}}</div>` : ""}}
-    </div><p class="attribution">${{esc(i.source)}}${{i.date ? " · " + fmt(i.date) : ""}}</p></article>`).join("")
-    : '<p class="empty">没有匹配的羊毛，换个关键词试试</p>';
-}}
-document.querySelectorAll(".chip").forEach(b => b.onclick = () => {{
-  document.querySelectorAll(".chip").forEach(x => x.classList.remove("on"));
-  b.classList.add("on"); cat = b.dataset.cat; render();
-}});
-document.getElementById("q").oninput = e => {{ q = e.target.value.trim().toLowerCase(); render(); }};
-render();
-</script></body></html>"""
-
+const $ = selector => document.querySelector(selector);
+const search = $('#q');
+const chips = [...document.querySelectorAll('.chip')];
+const dictionary = new Map(Object.entries(JSON.parse($('#reading-v1').textContent)));
+const localeKey = 'yangmao.readingLanguage';
+let language = 'zh', category = '', focused = false;
+// 先看时效性强、门槛低的情报，同一优先级保持原时间顺序。
+const reasons = {
+  soon: ['即将截止', 'Ending soon'],
+  deadline: ['年底截止', 'Year-end deadline'],
+  limited: ['限时免费', 'Limited-time free'],
+  nocard: ['免绑卡', 'No card required'],
+  direct: ['低门槛', 'Low barrier'],
+  claim: ['免费领取', 'Free to claim'],
+  permanent: ['长期免费', 'Ongoing free tier'],
+  quota: ['免费额度', 'Free credits'],
+  giveaway: ['免费赠送', 'Giveaway']
+};
+try { if (localStorage.getItem(localeKey) === 'en') language = 'en' } catch {}
+const t = (zh, en) => language === 'zh' ? zh : en;
+const categories = {
+  '': 'All', '立减金/红包': 'Cashback', 'API/Token': 'API/Tokens',
+  'AI会员': 'AI plans', '服务器/云电脑': 'Cloud servers', '域名/托管': 'Domains',
+  '免费游戏': 'Free games', '正版软件': 'Software', '平台会员': 'Memberships',
+  '优惠/兑换码': 'Promo codes'
+};
+const sources = {
+  'GitHub 搜索':'GitHub Search', '省省吧·全部优惠':'Shengshengba · All deals',
+  '省省吧·AI大模型':'Shengshengba · AI', '云天明出海':'Yun Tianming',
+  'WorthIt 出海羊毛周刊':'WorthIt Weekly', 'もくもくもこブログ':'Mokumokumoko'
+};
+const entries = [...document.querySelectorAll('article')].map(card => {
+  const title = card.querySelector('.title');
+  const summary = card.querySelector('.summary');
+  const source = card.querySelector('.source');
+  const original = [title.textContent, summary?.textContent || ''];
+  const localized = original.map(text => dictionary.get(text) || []);
+  const sourceNames = [source.textContent, sources[source.textContent] || source.textContent];
+  const text = [...original, ...localized.flat(), ...sourceNames].join(' ').toLowerCase();
+  return {card, title, summary, original, localized, source, sourceNames, text, showOriginal:false};
+});
+function renderEntry(entry) {
+  const {card, title, summary, original, localized, source, sourceNames, showOriginal} = entry;
+  const index = language === 'zh' ? 0 : 1;
+  const translated = localized.map(row => row[index]);
+  const fallback = original.some((s, i) => s && !translated[i]);
+  const hasTranslation = translated.some((s, i) => s && s !== original[i]);
+  const current = original.map((s, i) => showOriginal ? s : translated[i] || s);
+  title.textContent = current[0];
+  if (summary) summary.textContent = current[1];
+  card.querySelector('.tag').textContent = t(card.dataset.cat, categories[card.dataset.cat]);
+  if (card.dataset.reason) card.querySelector('.reason').textContent = reasons[card.dataset.reason][index];
+  source.textContent = sourceNames[index];
+  const undated = card.querySelector('.unknown-date');
+  if (undated) undated.textContent = t('日期未知', 'Undated');
+  const date = card.querySelector('time');
+  if (date) date.title = t('北京时间 ', 'Beijing time ') + date.dateTime.slice(0,16).replaceAll('-', '/').replace('T', ' ');
+  const toggle = card.querySelector('.original');
+  toggle.hidden = !hasTranslation;
+  toggle.setAttribute('aria-pressed', showOriginal);
+  toggle.textContent = showOriginal ? t('看译文', 'Translation') : t('看原文', 'Original');
+  const note = card.querySelector('.pending');
+  note.hidden = !fallback || showOriginal;
+  note.textContent = t('未译部分保留原文', 'Some text is untranslated');
+  const more = card.querySelector('.more');
+  if (more) {
+    more.querySelector('span').textContent = summary.classList.contains('open')
+      ? t('收起摘要', 'Less') : t('展开摘要', 'More');
+  }
+}
+function applyLanguage() {
+  document.documentElement.lang = t('zh-CN', 'en');
+  document.title = t('羊毛情报局 · 自动聚合', 'Deal Journal · Aggregated offers');
+  $('.updated time').title = t('北京时间', 'Beijing time');
+  $('h1').textContent = t('羊毛情报局', 'Deal Journal');
+  $('.updated').firstChild.nodeValue = t('更新于 ', 'Updated ');
+  $('.total').firstChild.nodeValue = t('共 ', '');
+  $('.total').lastChild.nodeValue = t(' 条情报', ' deals');
+  $('.sync').textContent = t('每15分钟自动更新', 'Updated every 15 min');
+  $('.languages').setAttribute('aria-label', t('阅读语言', 'Reading language'));
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === language));
+  search.placeholder = t('搜索标题、摘要或来源', 'Search deals');
+  search.setAttribute('aria-label', t('搜索标题、摘要或来源', 'Search titles, summaries or sources'));
+  $('#clear').setAttribute('aria-label', t('清空搜索', 'Clear search'));
+  $('.filters').setAttribute('aria-label', t('分类筛选', 'Categories'));
+  $('.views').setAttribute('aria-label', t('显示方式', 'Layout'));
+  chips.forEach(chip => {
+    chip.textContent = t(chip.dataset.cat || '全部', categories[chip.dataset.cat]);
+  });
+  const labels = [t('网格视图', 'Grid view'), t('列表视图', 'List view'), t('返回顶部', 'Back to top')];
+  document.querySelectorAll('.view, #top').forEach((b,i) => {
+    b.title = labels[i];
+    b.setAttribute('aria-label', labels[i]);
+  });
+  $('footer').textContent = t('自动聚合公开 RSS，未经人工核实，领取条件以官方页面为准；绑卡、实名、自动续费等请自行判断，本站不代领、不收集个人信息。',
+    'Public RSS feeds are aggregated automatically and have not been verified. Official offer terms apply. Check card linking, identity verification and auto-renewal requirements. This site does not claim offers for you or collect personal information.');
+  $('.translation-note').textContent = t('译文仅供参考，金额和领取条件请核对原文。', 'Machine translations may contain errors. Check the original amounts and terms.');
+  $('#latest').textContent = t('最新情报', 'Latest');
+  $('#focus span').textContent = t('重点关注', 'Top picks');
+  $('#focus-note').textContent = t('从近 7 天的情报中自动筛选，优先展示限时免费和低门槛优惠。有效期以活动页为准。',
+    'Selected automatically from the past 7 days. Limited-time and low-barrier offers come first. Check the offer page for expiry dates.');
+  entries.forEach(entry => {
+    entry.showOriginal = false;
+    renderEntry(entry);
+  });
+  filter();
+  requestAnimationFrame(measureVisible);
+}
+document.querySelectorAll('[data-lang]').forEach(button => {
+  button.onclick = () => {
+    if (language === button.dataset.lang) return;
+    language = button.dataset.lang;
+    try { localStorage.setItem(localeKey, language) } catch {}
+    applyLanguage();
+  };
+});
+entries.forEach(entry => {
+  entry.card.querySelector('.original').onclick = () => {
+    entry.showOriginal = !entry.showOriginal;
+    renderEntry(entry);
+    if (entry.summary) measure(entry.summary);
+  };
+});
+const priority = Object.keys(reasons);
+const picks = entries.filter(({card}) => card.dataset.reason)
+  .sort((a,b) => priority.indexOf(a.card.dataset.reason) - priority.indexOf(b.card.dataset.reason));
+function switchFeed(next) {
+  if (focused === next) return;
+  focused = next;
+  $('#latest').setAttribute('aria-pressed', !focused);
+  $('#focus').setAttribute('aria-pressed', focused);
+  $('#focus-note').hidden = !focused;
+  // 复用卡片节点，保留摘要展开、原文对照和键盘操作。
+  const ordered = focused ? picks : entries;
+  $('#list').replaceChildren(...ordered.map(entry => entry.card));
+  for (const {card} of picks) card.querySelector('.reason').hidden = !focused;
+  filter();
+  requestAnimationFrame(measureVisible);
+}
+$('#latest').onclick = () => switchFeed(false);
+$('#focus').onclick = () => switchFeed(true);
+function filter() {
+  const query = search.value.trim().toLowerCase();
+  // 首页首条仅展示一次。进入搜索或分类后原位还原，保留抓取顺序。
+  const lead = $('.lead');
+  const first = entries[0]?.card;
+  const featured = !focused && entries.length > 1 && !category && !query;
+  lead.hidden = !featured;
+  if (featured && first.parentNode !== lead) lead.prepend(first);
+  if (first && !featured && first.parentNode === lead) {
+    if (focused) first.remove();
+    else $('#list').prepend(first);
+  }
+  let count = 0;
+  for (const {card, text} of (focused ? picks : entries)) {
+    const match = (!category || category === card.dataset.cat) && text.includes(query);
+    card.hidden = !match;
+    if (match) count++;
+  }
+  $('#count').textContent = category || query || focused ? count + t(' 条', count === 1 ? ' result' : ' results') : '';
+  if (!count) {
+    const noPicks = focused && !picks.length;
+    $('.empty p').textContent = !entries.length ? t('暂时没有情报，请稍后再来', 'No deals yet. Please check back later.')
+      : noPicks ? t('近 7 天暂无重点情报', 'No top picks in the past 7 days.')
+      : focused ? t('没有符合当前筛选条件的重点情报', 'No top picks match your filters.')
+      : t('没有匹配的情报，换个关键词或分类试试', 'No matches. Try another keyword or category.');
+    $('#reset').textContent = noPicks ? t('查看最新情报', 'Show latest') : t('清除筛选', 'Clear filters');
+    $('#reset').hidden = !entries.length;
+  }
+  $('#clear').hidden = !search.value;
+  $('kbd').hidden = !!search.value;
+  $('.empty').hidden = !!count;
+}
+function select(button) {
+  category = button.dataset.cat;
+  chips.forEach(chip => chip.setAttribute('aria-pressed', chip === button));
+  const pastHeader = window.scrollY >= $('header').offsetHeight;
+  filter();
+  if (!category && !search.value.trim()) window.scrollTo(0, 0);
+  else if (pastHeader) window.scrollTo(0, $('header').offsetHeight);
+}
+chips.forEach(button => button.onclick = () => select(button));
+search.oninput = filter;
+$('#clear').onclick = () => {
+  search.value = '';
+  search.focus();
+  filter();
+};
+$('#reset').onclick = () => {
+  if (focused && !picks.length) switchFeed(false);
+  search.value = '';
+  select(chips[0]);
+  window.scrollTo(0, 0);
+  search.focus({preventScroll: true});
+};
+document.addEventListener('keydown', event => {
+  if (event.key === '/' && event.target !== search && !event.ctrlKey && !event.altKey && !event.metaKey) {
+    event.preventDefault();
+    window.scrollTo(0, 0);
+    search.focus();
+  }
+});
+const views = document.querySelectorAll('.view');
+views.forEach((button, index) => button.onclick = () => {
+  $('#list').classList.toggle('rows', index === 1);
+  views.forEach(view => view.setAttribute('aria-pressed', button === view));
+});
+const topButton = $('#top');
+window.addEventListener('scroll', () => { topButton.hidden = window.scrollY < 550 }, {passive: true});
+topButton.onclick = () => { window.scrollTo(0, 0); search.focus({preventScroll: true}) };
+// 相同高度的摘要切换语言时也要重测，避免截断后无法展开。
+function measure(p) {
+  const expanded = p.classList.contains('open');
+  p.parentElement.querySelector('.more').hidden = !expanded && p.scrollHeight <= p.clientHeight + 1;
+}
+function measureVisible() {
+  for (const entry of entries) if (entry.summary && entry.card.isConnected && !entry.card.hidden) measure(entry.summary);
+}
+const observer = new ResizeObserver(changes => {
+  for (const {target} of changes) measure(target);
+});
+document.querySelectorAll('.summary').forEach(p => {
+  observer.observe(p);
+  const button = p.parentElement.querySelector('.more');
+  button.onclick = () => {
+    const expanded = p.classList.toggle('open');
+    button.setAttribute('aria-expanded', expanded);
+    button.querySelector('span').textContent = expanded ? t('收起摘要', 'Less') : t('展开摘要', 'More');
+  };
+});
+applyLanguage();
+</script>
+</body>
+</html>'''
 
 
 if __name__ == "__main__":

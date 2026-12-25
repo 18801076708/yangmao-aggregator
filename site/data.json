@@ -1,14 +1,14 @@
 {
- "generated_at": "2026-12-25T02:40:57.603071+00:00",
- "total": 413,
+ "generated_at": "2026-12-25T03:47:04.007747+00:00",
+ "total": 408,
  "counts": {
-  "优惠/兑换码": 145,
-  "域名/托管": 18,
-  "正版软件": 1,
-  "AI会员": 8,
-  "立减金/红包": 152,
-  "API/Token": 47,
+  "域名/托管": 17,
+  "优惠/兑换码": 139,
+  "正版软件": 2,
   "服务器/云电脑": 3,
+  "AI会员": 9,
+  "API/Token": 48,
+  "立减金/红包": 151,
   "平台会员": 11,
   "免费游戏": 28
  },
@@ -89,65 +89,41 @@
    "source": "V2EX",
    "url": "https://www.v2ex.com/feed/tab/all.xml",
    "status": 200,
-   "fetched": 60,
-   "kept": 12,
+   "fetched": 40,
+   "kept": 7,
    "error": null
   },
   {
    "source": "GitHub 搜索",
    "url": "https://api.github.com/search/repositories?q=%22free+api+credits%22+OR+%22free+credits%22+OR+%22free+tier%22+in:name,description&sort=updated&order=desc&per_page=30",
    "status": 200,
-   "fetched": 26,
+   "fetched": 28,
    "kept": 20,
    "error": null
   }
  ],
  "items": [
   {
-   "title": "khaledwalid164-dev/AI-Agent-Bridge",
-   "link": "https://github.com/khaledwalid164-dev/AI-Agent-Bridge",
-   "summary": "Zero-dependency, $0-hosted Multi-Agent Control Plane on Cloudflare Workers Free Tier + Durable Objects SQLite — Telegram, MCP, A2A v1.0 & local daemons",
-   "date": "2026-12-25T02:40:11+00:00",
-   "source": "GitHub 搜索",
-   "category": "优惠/兑换码"
-  },
-  {
-   "title": "jpesonen81/alt",
-   "link": "https://github.com/jpesonen81/alt",
-   "summary": "An experiment in wiring a practice app across different cloud providers on free tiers. The diary is only a sparring project and could be a todo list, IRC bot, or anything similar.",
-   "date": "2026-12-25T02:34:20+00:00",
-   "source": "GitHub 搜索",
-   "category": "优惠/兑换码"
-  },
-  {
-   "title": "kumori-ai/sparebrains",
-   "link": "https://github.com/kumori-ai/sparebrains",
-   "summary": "sparebrAIns: idle free-tier LLM compute pointed at machine-verified math. Lean 4 kernel is the judge.",
-   "date": "2026-12-25T02:33:32+00:00",
-   "source": "GitHub 搜索",
-   "category": "优惠/兑换码"
-  },
-  {
-   "title": "[Dr.Buho Lab] 做了个专门实测 Mac App 的栏目，第一期从 20 款免费 Mac Cleaner 开始",
-   "link": "https://www.v2ex.com/t/1267483#reply0",
-   "summary": "之前在 V2EX 发过 BuhoNTFS 和 BuhoBarX 的公测贴，收到了不少 V 友的反馈和建议，先谢谢大家哈哈哈 🙏 这次来分享一个我们最近折腾的新东西，Dr.Buho Lab。 相信大家都有同感，现在开发一个 App 的门槛越来越低了，Mac 上各种有意思的小工具也越来越多了（每天都能在 B 站小红书上看到新奇的 Mac App, 哈哈） 最近我们逛 GitHub，感觉出现频率特别高的几类 Mac App，一个是灵动岛（Dy",
-   "date": "2026-12-25T02:31:48+00:00",
-   "source": "V2EX",
-   "category": "优惠/兑换码"
-  },
-  {
    "title": "zicula/cloudflare-status-page",
    "link": "https://github.com/zicula/cloudflare-status-page",
    "summary": "Static status page for Cloudflare Pages free tier — zero dependencies, uptime checker with GitHub Actions, MIT",
-   "date": "2026-12-25T02:31:40+00:00",
+   "date": "2026-12-25T03:46:28+00:00",
    "source": "GitHub 搜索",
    "category": "域名/托管"
   },
   {
-   "title": "Aanjney/cloudflare-image-gallery",
-   "link": "https://github.com/Aanjney/cloudflare-image-gallery",
-   "summary": "Lightweight image gallery built on Cloudflare’s stack, leveraging its generous free tier.",
-   "date": "2026-12-25T02:29:34+00:00",
+   "title": "Colorado-Startups/cloudflare-free-tier-guard",
+   "link": "https://github.com/Colorado-Startups/cloudflare-free-tier-guard",
+   "summary": "Zero-dollar Cloudflare Free Tier guardrails for startups: atomic D1 Workers AI Neuron caps, Resend 950-contact cap and suppression sync, automated D1+R2 backup and restore drills, and hardened MCP/A2A Workers. Apache-2.0",
+   "date": "2026-12-25T03:46:04+00:00",
+   "source": "GitHub 搜索",
+   "category": "域名/托管"
+  },
+  {
+   "title": "khaledwalid164-dev/AI-Agent-Bridge",
+   "link": "https://github.com/khaledwalid164-dev/AI-Agent-Bridge",
+   "summary": "Zero-dependency, $0-hosted Multi-Agent Control Plane on Cloudflare Workers Free Tier + Durable Objects SQLite — Telegram, MCP, A2A v1.0 & local daemons",
+   "date": "2026-12-25T03:46:04+00:00",
    "source": "GitHub 搜索",
    "category": "优惠/兑换码"
   },
@@ -155,7 +131,7 @@
    "title": "base-buzz/paystage",
    "link": "https://github.com/base-buzz/paystage",
    "summary": "Your agent's wallet should not sign because a server asked it to. Preflight, policy and spend limits for x402 payments on Base. Free tier — no signup.",
-   "date": "2026-12-25T02:29:32+00:00",
+   "date": "2026-12-25T03:45:08+00:00",
    "source": "GitHub 搜索",
    "category": "优惠/兑换码"
   },
@@ -163,16 +139,144 @@
    "title": "anthonyli/software-compare",
    "link": "https://github.com/anthonyli/software-compare",
    "summary": "Compare / 软件对比 — compare desktop software on price, free-tier limits, and features.",
-   "date": "2026-12-25T02:27:50+00:00",
+   "date": "2026-12-25T03:43:50+00:00",
    "source": "GitHub 搜索",
    "category": "正版软件"
   },
   {
-   "title": "9HTTP 圣诞福利✅白嫖动态住宅代理",
-   "link": "https://www.v2ex.com/t/1267481#reply0",
-   "summary": "圣诞快乐！ 9HTTP 代理服务覆盖 195+ 国家/地区 ，拥有 90M+ 真实住宅 IP 。 ✅ 真实住宅与 ISP 代理 IP ，支持国家、州、城市及 ASN 级定位 ✅ 高匿代理 ，纯净度高，适配多地区公开数据访问 ✅ 动态住宅代理（7 折） ：轮换与粘性会话，按 GB 计费，$0.22/GB 起，支持 HTTP/SOCKS5 ✅ 长效静态 ISP（7 折） ：30 天固定 IP，支持城市级定位与并发会话，$2.50/IP 起 ",
-   "date": "2026-12-25T02:25:03+00:00",
+   "title": "ORACLE 免费鸡啥都抢不到呢",
+   "link": "https://www.v2ex.com/t/1267513#reply0",
+   "summary": "别说 ARM A1 连 AMD Micro E2.1.Micro 都开不了。 东京热我知道，大阪也这么热？",
+   "date": "2026-12-25T03:38:21+00:00",
    "source": "V2EX",
+   "category": "服务器/云电脑"
+  },
+  {
+   "title": "krishbuilds01/skyglide",
+   "link": "https://github.com/krishbuilds01/skyglide",
+   "summary": "Free, open-source voice control for your computer. Talk and Skyglide clicks, types and opens apps on Mac, Windows and Linux. Powered by Gemini Live free tier. A free alternative to OpenAI Skydive.",
+   "date": "2026-12-25T03:37:30+00:00",
+   "source": "GitHub 搜索",
+   "category": "AI会员"
+  },
+  {
+   "title": "kumori-ai/sparebrains",
+   "link": "https://github.com/kumori-ai/sparebrains",
+   "summary": "sparebrAIns: idle free-tier LLM compute pointed at machine-verified math. Lean 4 kernel is the judge.",
+   "date": "2026-12-25T03:32:47+00:00",
+   "source": "GitHub 搜索",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "jpesonen81/alt",
+   "link": "https://github.com/jpesonen81/alt",
+   "summary": "An experiment in wiring a practice app across different cloud providers on free tiers. The diary is only a sparring project and could be a todo list, IRC bot, or anything similar.",
+   "date": "2026-12-25T03:19:01+00:00",
+   "source": "GitHub 搜索",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "pranaykushnaji/stock-advisor-ai",
+   "link": "https://github.com/pranaykushnaji/stock-advisor-ai",
+   "summary": "AI-powered stock analysis using Google Gemini (free tier)",
+   "date": "2026-12-25T03:18:12+00:00",
+   "source": "GitHub 搜索",
+   "category": "AI会员"
+  },
+  {
+   "title": "做了一个纯浏览器运行的科普动画视频生成器：3D 航线地球、动态条形图、火柴人与白板，免费 720p 无水印免登录",
+   "link": "https://www.v2ex.com/t/1267502#reply0",
+   "summary": "做信息解说 / 短视频配图时一直有个痛点：用 AI 视频模型生成带文字、数字和图表的片段，经常文字乱码，改一个数字就得重新抽卡烧积分。 所以做了 AnimCut ，换了确定性代码渲染的思路——完全在浏览器本地用 HTML5 Canvas 2D + d3-geo + Web Audio + MediaRecorder 渲染和导出，脚本和视频不上传服务器，也不需要账号或 AI credits。 在线直接试（免费 720p 16:9 / 9:",
+   "date": "2026-12-25T03:17:24+00:00",
+   "source": "V2EX",
+   "category": "API/Token"
+  },
+  {
+   "title": "williamboyd1221-bit/phoenix-mail-engine",
+   "link": "https://github.com/williamboyd1221-bit/phoenix-mail-engine",
+   "summary": "Phoenix Mail Engine — staggered Gmail advertising scheduler. Sends one outreach email per company per cycle on a free-tier host, rotating through Phoenix ventures with unique bold/confident/provable content and recipient",
+   "date": "2026-12-25T03:17:05+00:00",
+   "source": "GitHub 搜索",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "f-tiger/verified-ai-free-tiers",
+   "link": "https://github.com/f-tiger/verified-ai-free-tiers",
+   "summary": "Hand-verified AI free-tier limits (700+ tools with official sources & check dates), Agent Skill & keyless MCP server",
+   "date": "2026-12-25T03:16:28+00:00",
+   "source": "GitHub 搜索",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "Evirtual/velvet-river",
+   "link": "https://github.com/Evirtual/velvet-river",
+   "summary": "Free-play No-Limit Texas Hold'em PWA against computer players. Free credits only, no real money.",
+   "date": "2026-12-25T03:07:01+00:00",
+   "source": "GitHub 搜索",
+   "category": "API/Token"
+  },
+  {
+   "title": "lavkeshdwivedi/geo-pulse",
+   "link": "https://github.com/lavkeshdwivedi/geo-pulse",
+   "summary": "Self-running hourly geopolitics newsletter in English and Hindi on GitHub Actions and GitHub Pages: RSS and Google News in, free-tier LLM summaries out, no servers. Usable as a template.",
+   "date": "2026-12-25T02:54:44+00:00",
+   "source": "GitHub 搜索",
+   "category": "域名/托管"
+  },
+  {
+   "title": "link-seek/pi-agent",
+   "link": "https://github.com/link-seek/pi-agent",
+   "summary": "PiHarness personal agent on Cloudflare Workers (free-tier friendly)",
+   "date": "2026-12-25T02:54:36+00:00",
+   "source": "GitHub 搜索",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "double2dev/xapis-fyi-mcp",
+   "link": "https://github.com/double2dev/xapis-fyi-mcp",
+   "summary": "Zero-key MCP Server for XAPIs.fyi — 2026 Twitter / X API pricing calculator, 8-provider scraping API comparison matrix, free tier audit & twitterapi.io HTTP 410 migration patches for Claude & Cursor.",
+   "date": "2026-12-25T02:51:32+00:00",
+   "source": "GitHub 搜索",
+   "category": "API/Token"
+  },
+  {
+   "title": "做了个只看「今天还能花多少钱」的记账 App：余度（无广告 / 纯本地），送 10 个终身码",
+   "link": "https://www.v2ex.com/t/1267493#reply3",
+   "summary": "提前祝大家周末愉快 👋 以前用过好几款记账软件，记来记去总觉得不太对劲——它们大多只管记你「已经花了多少钱」，月底拉出一张总账，花都花了再看其实也没啥用，反而挺添堵的。再加上开屏广告、强制注册和各种理财推销，用一阵就弃了。 后来干脆换了个思路，自己做了「余度（SpareDay）」。它不盯着你花了多少，而是每天打开直接告诉你： 今天还可以花多少钱 。 把月预算减去房租、宽带、各种会员订阅和大件分摊，剩下的平摊到每一天。今天没花完的钱会自动",
+   "date": "2026-12-25T02:51:21+00:00",
+   "source": "V2EX",
+   "category": "正版软件"
+  },
+  {
+   "title": "将 GrokBot 每天给我生成 X 日报分享出来，给大家省点 Token",
+   "link": "https://www.v2ex.com/t/1267491#reply2",
+   "summary": "我将自己的 GrokBot 连接到 iMessage，让它每天给我生成昨日的 X 日报，将最新的新闻和精选长文给我总结列出来，但是它默认是生成的自己的 Grok Page，这个只能自己访问或者组织内访问，无法共享给其他人方便的访问，所以我让它通过 Cloudflare 做一个页面，将每天的都沉淀下来，希望可以帮到大家，网站放到下面了，没有任何广告。 x-report-day.hubianluanma.com",
+   "date": "2026-12-25T02:45:52+00:00",
+   "source": "V2EX",
+   "category": "API/Token"
+  },
+  {
+   "title": "msz-legend/free-llm-tokens",
+   "link": "https://github.com/msz-legend/free-llm-tokens",
+   "summary": "Daily-refreshed registry of free LLM API tokens (free-tier sources) + one-command connect into Claude Code / OpenAI Codex / OpenCode. 每日刷新的免费大模型 Token 源注册表与一键接入。",
+   "date": "2026-12-25T02:40:38+00:00",
+   "source": "GitHub 搜索",
+   "category": "API/Token"
+  },
+  {
+   "title": "saubyk/market-pulse",
+   "link": "https://github.com/saubyk/market-pulse",
+   "summary": "Free-tier market dashboard: BTC, Gold, Copper, Brent, US 10Y/30Y. Static SPA, no backend, no API keys.",
+   "date": "2026-12-25T02:35:00+00:00",
+   "source": "GitHub 搜索",
+   "category": "API/Token"
+  },
+  {
+   "title": "Aanjney/cloudflare-image-gallery",
+   "link": "https://github.com/Aanjney/cloudflare-image-gallery",
+   "summary": "Lightweight image gallery built on Cloudflare’s stack, leveraging its generous free tier.",
+   "date": "2026-12-25T02:29:34+00:00",
+   "source": "GitHub 搜索",
    "category": "优惠/兑换码"
   },
   {
@@ -184,20 +288,12 @@
    "category": "AI会员"
   },
   {
-   "title": "williamboyd1221-bit/phoenix-mail-engine",
-   "link": "https://github.com/williamboyd1221-bit/phoenix-mail-engine",
-   "summary": "Phoenix Mail Engine — staggered Gmail advertising scheduler. Sends one outreach email per company per cycle on a free-tier host, rotating through Phoenix ventures with unique bold/confident/provable content and recipient",
-   "date": "2026-12-25T02:19:40+00:00",
+   "title": "fdsf53451001/openrouter-free-ranking",
+   "link": "https://github.com/fdsf53451001/openrouter-free-ranking",
+   "summary": "Live cross-reference of Artificial Analysis leaderboard with OpenRouter free models (free-tier expiration dates + data-policy flags). Pure static page, no build step.",
+   "date": "2026-12-25T02:21:14+00:00",
    "source": "GitHub 搜索",
-   "category": "优惠/兑换码"
-  },
-  {
-   "title": "碰一下分 9.9 红包",
-   "link": "https://www.v2ex.com/t/1267473#reply0",
-   "summary": "这周最后一次 9.9 元红包，今天没分过的点点，匹配成功你我各得 9.9 元。 https://ur.alipay.com/_4vMha8tekptstD7b35Ce59 d:/br9ukk744av 或複制此消息打开👉支付 ba`o👈搜索，直接领 9.9 元虹龅 V:/n HU7099 $858",
-   "date": "2026-12-25T02:06:21+00:00",
-   "source": "V2EX",
-   "category": "立减金/红包"
+   "category": "API/Token"
   },
   {
    "title": "山东工行任务中心新任务立减金",
@@ -208,108 +304,12 @@
    "category": "立减金/红包"
   },
   {
-   "title": "ChukarAI/Vibe_Radar",
-   "link": "https://github.com/ChukarAI/Vibe_Radar",
-   "summary": "Automated 3-hour discovery & live verification pipeline for free-tier LLM endpoints—feeds Vibe Router's daily-free catalog alongside public web, Telegram & X alerts.",
-   "date": "2026-12-25T01:53:10+00:00",
-   "source": "GitHub 搜索",
-   "category": "优惠/兑换码"
-  },
-  {
-   "title": "syed-waleed-ahmed/LLM-as-Judge",
-   "link": "https://github.com/syed-waleed-ahmed/LLM-as-Judge",
-   "summary": "Open-source LLM-as-a-Judge evaluation platform: pairwise, pointwise, reference, ranking, RAG and agent evaluation with bias mitigation. Python library, CLI, REST API and Streamlit dashboard. Runs on free tiers or fully o",
-   "date": "2026-12-25T01:51:44+00:00",
-   "source": "GitHub 搜索",
-   "category": "API/Token"
-  },
-  {
-   "title": "iPhone 做了 22 台复古相机，支持实况照片，送 5 个优惠码",
-   "link": "https://www.v2ex.com/t/1267468#reply12",
-   "summary": "自己又比较喜欢胶片和老 CCD 的色调，于是折腾了个相机 App，叫 Aurel。 目前做了 22 款不同风格的相机，支持胶片实况照片、电影感视频、RAW 拍摄，也可以导入相册里的老照片重新调色。 免费版有 5 款相机可以一直用，无广告、无水印，不用登录，完整版也支持买断。 下载地址： App Store 给 V 友准备了 5 个优惠码，放在一楼，先到先得。 一个人慢慢折腾出来的作品，欢迎大家试试，有什么不好用的地方也欢迎直接吐槽。",
-   "date": "2026-12-25T01:47:18+00:00",
-   "source": "V2EX",
-   "category": "优惠/兑换码"
-  },
-  {
-   "title": "ac88679/oracle-free-tracker",
-   "link": "https://github.com/ac88679/oracle-free-tracker",
-   "summary": "Oracle Cloud Free Tier 通过案例监控与分析看板（Cloudflare Workers/Pages + transitions.dev 免费动效模板）",
-   "date": "2026-12-25T01:33:11+00:00",
-   "source": "GitHub 搜索",
-   "category": "服务器/云电脑"
-  },
-  {
-   "title": "Saif658/LLMstats",
-   "link": "https://github.com/Saif658/LLMstats",
-   "summary": "Real-time benchmarking of free-tier models from OpenRouter, Groq & Mistral — automated every 3 hours via GitHub Actions, published to a live dashboard on GitHub Pages.",
-   "date": "2026-12-25T01:31:48+00:00",
-   "source": "GitHub 搜索",
-   "category": "API/Token"
-  },
-  {
-   "title": "Subb7/techpulse-wire",
-   "link": "https://github.com/Subb7/techpulse-wire",
-   "summary": "Automated ₹0 4-pillar tech blog (AI & Agents, Dev & Cloud, Cybersecurity, SaaS & Launches) powered by GitHub Actions, Blog + YouTube RSS, free-tier LLMs, and GitHub Pages.",
-   "date": "2026-12-25T01:29:25+00:00",
-   "source": "GitHub 搜索",
-   "category": "域名/托管"
-  },
-  {
-   "title": "duan-n2d/learning-os",
-   "link": "https://github.com/duan-n2d/learning-os",
-   "summary": "Personal study desk: FSRS flashcards, learning paths, 25-minute focus sessions, timed mock exams and free-tier AI. Cloudflare Workers + D1.",
-   "date": "2026-12-25T01:24:00+00:00",
-   "source": "GitHub 搜索",
-   "category": "优惠/兑换码"
-  },
-  {
    "title": "收京东 PLUS 积分、家政，京东会员都有的~",
    "link": "https://www.v2ex.com/t/1267457#reply2",
    "summary": "vx:NzgxMTE1MTAx(base64)",
    "date": "2026-12-25T01:21:47+00:00",
    "source": "V2EX",
    "category": "平台会员"
-  },
-  {
-   "title": "rociiu/talorys",
-   "link": "https://github.com/rociiu/talorys",
-   "summary": "Your personal AI agent in your own Cloudflare account. Chat, memory, tasks, notes and scheduled reminders, deployed with one command: npx create-talorys@latest. Free-tier friendly, single-user, no telemetry.",
-   "date": "2026-12-25T01:17:53+00:00",
-   "source": "GitHub 搜索",
-   "category": "优惠/兑换码"
-  },
-  {
-   "title": "FayZ676/custom-news",
-   "link": "https://github.com/FayZ676/custom-news",
-   "summary": "OpenFeed — describe your interests in plain language and get a news feed rebuilt around them daily. Next.js and Supabase, self-hostable on free tiers.",
-   "date": "2026-12-25T01:12:24+00:00",
-   "source": "GitHub 搜索",
-   "category": "域名/托管"
-  },
-  {
-   "title": "Spirittocrack/wtwggj",
-   "link": "https://github.com/Spirittocrack/wtwggj",
-   "summary": "Production-grade, safety-first Charles Schwab MCP server self-hosted on Cloudflare Workers (100% Free Tier). Real-time quotes, options Greeks, zero-trust OAuth 2.1, and anti-hallucination guardrails. · 📡 https://194-242-",
-   "date": "2026-12-25T01:11:50+00:00",
-   "source": "GitHub 搜索",
-   "category": "优惠/兑换码"
-  },
-  {
-   "title": "ritesh8303/dataforge",
-   "link": "https://github.com/ritesh8303/dataforge",
-   "summary": "Live EU early-career data/AI job lakehouse — medallion on AWS, hybrid Match API, ~15k jobs, Free Tier. Thesis portfolio (UE Applied Sciences).",
-   "date": "2026-12-25T01:10:32+00:00",
-   "source": "GitHub 搜索",
-   "category": "API/Token"
-  },
-  {
-   "title": "landengraves-web/neon-blender-bridge",
-   "link": "https://github.com/landengraves-web/neon-blender-bridge",
-   "summary": "Open-source, free-tier remote Blender control with an MCP server, Cloudflare Workers queue/dashboard, and GitHub Actions headless processing.",
-   "date": "2026-12-25T01:03:47+00:00",
-   "source": "GitHub 搜索",
-   "category": "域名/托管"
   },
   {
    "title": "华夏借记卡年终狂欢",
@@ -328,16 +328,8 @@
    "category": "立减金/红包"
   },
   {
-   "title": "第一次订阅 Claude，根本用不完",
-   "link": "https://www.v2ex.com/t/1267442#reply24",
-   "summary": "上周，在使用了一周 free 的 sonnet 5.5 后，下定决心用礼品卡订阅的 pro。 接下来一周爽蹬 opus 模型，你能想象公司用第三方中转，1 亿 token 就要 20 美金，而 pro 订阅一周能用 4，5 亿。而且刚好赶上送的两倍额度。claude 模型对老美来说还是便宜（17 美金）了，国产模型要加油了！！！ 用 opus5.6 做了几个游戏和视频： merryshelf 有一个鲸鱼巴士的，完全是模型自由发挥的。圣诞",
-   "date": "2026-12-25T00:54:57+00:00",
-   "source": "V2EX",
-   "category": "API/Token"
-  },
-  {
    "title": "一个新兴论坛社区，给独立开发者免费建产品页和专属讨论区，谷歌收录快",
-   "link": "https://www.v2ex.com/t/1267440#reply10",
+   "link": "https://www.v2ex.com/t/1267440#reply15",
    "summary": "最近在做的一个偏开发者和工具向的中文社区 devs.you，冷启动跌跌撞撞跑了一周，目前慢慢有几位独立开发者和官方团队入驻进来了。 这站目前只干两件具体的事： 按产品聚合中文更新日志和踩坑讨论：比如 Claude Code、Google Antigravity、Cursor、飞牛 fnOS，还有最近很火的抖音小站 CLI（昨天刚请到字节那边做小站的研发过来答疑和发了一波内测码），省得每次工具发新版都要翻半天英文 Release Note",
    "date": "2026-12-25T00:49:23+00:00",
    "source": "V2EX",
@@ -512,16 +504,8 @@
    "category": "优惠/兑换码"
   },
   {
-   "title": "[推广] TokenLite：GPT 0.05x、国模 $0.02/次、Claude 满血不降智，新用户回帖送 ¥10",
-   "link": "https://www.v2ex.com/t/1267289#reply33",
-   "summary": "各位 V 友好，推广一下我最近肉身出海做的 TokenLite，AI API 中转，¥1 = $1 额度。 特色 GPT-PLUS 0.05x 超低优惠价，日常写代码够用 Claude 满血号池不降智：kiro 企业 0.42x / 纯血 1.2x / CCMAX 纯血 1.5x（仅 Claude Code） 国模聚合 $0.02/次，超低价随便跑 生图/生视频工作台：站内画布直接生成，图片 ¥0.05x/张起、视频 ¥0.03x/秒起",
-   "date": "2026-12-24T07:02:29+00:00",
-   "source": "V2EX",
-   "category": "API/Token"
-  },
-  {
    "title": "还是想不通中国企业为什么要开源大模型？",
-   "link": "https://www.v2ex.com/t/1267256#reply108",
+   "link": "https://www.v2ex.com/t/1267256#reply114",
    "summary": "现在大模型的能力非常强，还随便破甲，为什么中国企业都还是在开源大模型(免费部署) 我自己想的原因： 1：打击美国 OA 公司，不让他们获得超额利润 2：让更多人知道并使用大模型，增加潜在用户 3：真的认为每个人应该拥有自己的 AI 1.打击美国，但是让加敌对的日本印度免费使用大模型值吗？ 2.免费让所有人使用，但没有顾忌有人使用大模型作恶，像潘多拉魔盒 3.DS 是这么说的，但是他又把 AI 比作核弹，让每个人都拥有核弹？ 求解",
    "date": "2026-12-24T05:39:48+00:00",
    "source": "V2EX",
@@ -800,14 +784,6 @@
    "category": "免费游戏"
   },
   {
-   "title": "[XLLM 福利] 新人免费领 ￥6，国模自部署无限制无道德无审查模型!",
-   "link": "https://www.v2ex.com/t/1266774#reply111",
-   "summary": "各位 V 友好，这次给新老用户都安排了一点体验额度 🆕 新人免费领 ￥6 活动期间注册 XLLM，在本帖回复你的站内用户名/uid，核对后发放 ￥6 API 体验额度 每人限领一次，不需要充值，也不用加 QQ 可以先用 deepseek、Glm 的无审查模型跑一笔小任务，查看实际破甲效果 所有模型都是自部署模型,移除了审查和拒绝变量 🧓 老用户反馈再领 ￥6 12 月 24 日前已经注册并使用过 XLLM 的老用户，可以分享一次真实体验",
-   "date": "2026-12-22T13:39:17+00:00",
-   "source": "V2EX",
-   "category": "API/Token"
-  },
-  {
    "title": "中国电信口令兑换随机话费",
    "link": "https://sheng.playai.ren/offers/offer-629b4fbcf14c25b2380f",
    "summary": "中国电信；输入口令领取随机话费，金额为0.88至100元。",
@@ -846,14 +822,6 @@
    "date": "2026-12-22T10:00:52+00:00",
    "source": "省省吧·全部优惠",
    "category": "优惠/兑换码"
-  },
-  {
-   "title": "[KeyVia 满血中转站] 最新 Claude Opus5.6、Sonnet5.6、GPT 6.3 Astra 限时赠送活动",
-   "link": "https://www.v2ex.com/t/1266713#reply34",
-   "summary": "站点： https://keyvia.cc 在本贴评论留 KeyVia 站内的 ID，即可获赠价值 10 美元的$1 套餐兑换码，可用于全站满血模型，全站模型相对官方价低至 0.08x。 🎁 另有限时充值优惠：单笔充值满 $20 送 5%，满 $100 送 10%，满 $200 送 15% …… 容量有限，先到先得，欢迎注册体验。",
-   "date": "2026-12-22T09:16:52+00:00",
-   "source": "V2EX",
-   "category": "AI会员"
   },
   {
    "title": "Keenable 实测：每月 10 万次免费够不够替代 Tavily 与 Exa，objective 后官方首位 90%–93%，中文与新闻仍是短板",
@@ -918,14 +886,6 @@
    "date": "2026-12-22T03:13:01+00:00",
    "source": "GamerPower",
    "category": "免费游戏"
-  },
-  {
-   "title": "去年送马币，今年送羊币！｜老倔驴大 A 开户巨靠谱赞助播出",
-   "link": "https://www.v2ex.com/t/1266485#reply180",
-   "summary": "去年马币上了 500 楼，今年羊币继续～～ 🎁 回帖参与，每 100 楼抽 10 枚，上限 30 枚，30 日 12 点开奖！ 老倔驴选择多还靠谱，聚合几十家券商优惠，已帮助千人降低费率。 YH 头部券商 ETF 万 0.5 免五，聪明钱和新手都合适 低门槛双免有 2 家可选，低两融、量化都有合适的 🎈了解更多点这里： laojuelv.com 友情提示：不因奖品而涉足股市，得不偿失！",
-   "date": "2026-12-22T00:24:35+00:00",
-   "source": "V2EX",
-   "category": "优惠/兑换码"
   },
   {
    "title": "腾讯云 TokenHub 每语言模型 100 万 Tokens / 1 年 · 出海羊毛周刊",

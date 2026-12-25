@@ -1,63 +1,60 @@
-/* Gummed Prattle — design tokens (source: DESIGN.md)
-   fetch.py reads this file and inlines it into site/index.html <style>,
-   so the deployed page stays a single self-contained file. */
+/* Butter Hatch · DESIGN.md 原色，生成静态页时内联 */
 :root {
-  /* colour */
-  --canvas: #E8EFF4;
-  --ink: #16234A;
-  --secondary: #55618A;
-  --tomato: #E5432B;
-  --butter: #FFCB42;
-  --sky: #93C8F2;
-  --pink: #FFB3C6;
-  --tomato-lit: #EB5B44;
-  --butter-lit: #FFD15E;
-  --sky-lit: #9ECEF4;
-  --pink-lit: #FFBBCC;
-  --on-tomato: #FFFFFF;
-  --on-ink: #FFFFFF;
-  --grid: rgba(22, 35, 74, .10);          /* #16234A1A */
-  --paper-shadow: rgba(22, 35, 74, .22);  /* #16234A38 */
-  --strip-shadow: rgba(22, 35, 74, .20);  /* #16234A33 */
-  --glass: rgba(255, 255, 255, .55);
-  --glass-strong: rgba(255, 255, 255, .72);
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' viewBox='0 0 9 6'%3E%3Cpath d='M0 3Q2.25 -1 4.5 3T9 3' stroke='%23222322' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  --paper: #F0EAD8;
+  --sheet: #F7F5EC;
+  --sticker: #FDFCF7;
+  --ink: #222322;
+  --warm-ink: #38332C;
+  --secondary: #696457;
+  --faint: #ABA38C;
+  --hairline: #D9D2BD;
+  --butter: #F8E098;
+  --green: #218871;
+  --plate-sage: #97A59A;
+  --plate-clay: #D3A48C;
+  --plate-dusk: #9DAAB4;
+  --plate-plum: #B7A0AB;
+  --plate-straw: #E9D08A;
+  --plate-olive: #AEAA82;
+  --plate-dark: #38332C;
+  --dark-subject: #554E43;
+  --serif: Georgia, "New York", "PingFang SC", "Microsoft YaHei", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --hand: "Bradley Hand", "PingFang SC", Georgia, serif;
+  --display: 31px;
+  --heading: 22px;
+  --section: 21px;
+  --action: 18px;
+  --row: 16px;
+  --tab: 15px;
+  --aside: 14px;
+  --time: 12px;
+  --label: 10.5px;
+  --fine: 9.5px;
+  --tracking: .5px;
 
-  /* type — system stacks only, no webfonts (offline / zero-cost) */
-  --font-rounded: "SF Pro Rounded", ui-rounded, "PingFang SC",
-    "Hiragino Maru Gothic ProN", "Microsoft YaHei", system-ui, sans-serif;
-  --font-ui: -apple-system, "SF Pro Text", "PingFang SC",
-    "Microsoft YaHei", system-ui, sans-serif;
-  --font-serif: "New York", ui-serif, "Songti SC", Georgia, serif;
-
-  --fs-quote-hero: 46px;
-  --fs-voice-1: 34px;
-  --fs-voice-2: 25px;
-  --fs-voice-3: 23px;
-  --fs-title: 28px;
-  --fs-section: 22px;
-  --fs-body: 17px;
-  --fs-subtitle: 16px;
-  --fs-attribution: 15px;
-  --fs-annotation: 14px;
-  --fs-axis: 13px;
-  --lh-quote: 1.19;
-  --lh-body: 1.31;
-
-  /* shape & spacing */
-  --radius-bubble: 14px;
-  --radius-tail: 2px;
-  --radius-pill: 9999px;
-  --margin: 20px;
-  --bubble-padding: 18px;
-  --bubble-padding-v: 15px;
-  --bubble-padding-hero: 24px;
-  --bubble-gap: 12px;
-  --corner-drift: 5px;
-  --tail: 22px;
-  --tail-hero: 34px;
-  --shadow-bubble: 0 1.5px 1.5px var(--paper-shadow);
-  --shadow-strip: 0 1px 1px var(--strip-shadow);
-
-  /* layout */
-  --content-max: 1180px;
+  --s1: 4px;
+  --s2: 7px;
+  --s3: 10px;
+  --s4: 12px;
+  --s5: 14px;
+  --s6: 16px;
+  --s7: 18px;
+  --s8: 20px;
+  --s9: 24px;
+  --s10: 26px;
+  --radius-row: 6px;
+  --radius-plate: 8px;
+  --radius-note: 14px;
+  --radius-hero: 18px;
+  --round: 999px;
+  --rule: 1px solid var(--hairline);
+  --plate-edge: .7px solid rgb(34 35 34 / 14%);
+  --sticker-edge: .7px solid rgb(34 35 34 / 7%);
+  --plate-shadow: 0 3px 5px rgb(56 51 44 / 16%);
+  --small-shadow: 0 1.5px 2.5px rgb(56 51 44 / 16%);
+  --sticker-shadow: 0 7px 12px rgb(56 51 44 / 16%), 0 1px 1.5px rgb(56 51 44 / 6%);
+  --margin: clamp(20px, 5vw, 84px);
+  --content: 1280px;
 }

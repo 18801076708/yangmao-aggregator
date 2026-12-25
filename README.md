@@ -1,8 +1,16 @@
 # 羊毛情报局 · 零 Token 自动聚合站
 
-每小时自动抓公开 RSS 羊毛源，分类、去重，生成一个卡片式网页。
+每 15 分钟定时抓公开 RSS 羊毛源，分类、去重，生成一个卡片式网页。
 **全程免费、不耗 Muse token**：抓取跑在 GitHub Actions 免费定时任务上，
 网页托管在 GitHub Pages 上，你每天打开固定链接看就行。
+
+## 中英文阅读
+
+页面默认显示中文，搜索框旁可切换 English。标题和摘要支持查看原文，搜索同时覆盖原文、译文和来源。阅读语言保存在当前浏览器里。译文可能有误，金额、时间和领取条件请核实原文和官方活动页。
+
+运行 `python3 fetch.py` 时，`reading.py` 复用上次页面中的译文，原站的公开 Actions 构建也会读取上一次发布的页面。新增文本在构建机器上使用 [M2M100](https://huggingface.co/facebook/m2m100_418M) 的 [CPU 量化版](https://huggingface.co/jncraton/m2m100_418M-ct2-int8) 翻译，无需 API 密钥。模型支持范围外的语言、无法识别的文本或翻译失败时保留原文。
+
+干净环境有新内容要翻译时，需从 Hugging Face 下载约 496 MB 的模型文件，并通过 pip 安装固定版本的依赖。模型按 SHA-256 校验，保存在项目的 `.reading` 目录，可用 `YANGMAO_CACHE` 改位置。GitHub 的新运行器没有本地缓存时会重新下载。发布目录只有静态文件，读者不会下载模型。网站未配置付费翻译接口、付费运行器或远程模型推理服务。
 
 ## 为什么免费（以及一个重要前提）
 
@@ -23,16 +31,16 @@
 2. 新建仓库：右上角 `+` → **New repository**，名字随便起（如 `yangmao`），
    **Visibility 选 Public**，其他默认，点 **Create repository**
 3. 上传文件：在仓库页点 **uploading an existing file**（或 Add file → Upload files），
-   把本文件夹里的 `fetch.py`、`README.md` 和 `.github` 文件夹拖进去，点 **Commit changes**
+   把本文件夹里的 `fetch.py`、`reading.py`、`design-tokens.css`、`site` 和 `.github` 文件夹拖进去，点 **Commit changes**
    - 注意：`.github/workflows/update.yml` 必须保持这个路径，拖整个文件夹最稳妥；
      如果网页上传丢了隐藏文件夹，就在仓库里手动建文件
      `.github/workflows/update.yml`，把内容粘进去
-4. 触发第一次运行：仓库 **Actions** 页 → 左边选「每小时更新羊毛站」→
-   **Run workflow**。等 1~2 分钟变绿勾（workflow 里带了自动开启 Pages，
+4. 触发第一次运行：仓库 **Actions** 页 → 左边选「每15分钟更新羊毛站」→
+   **Run workflow**。等运行成功（workflow 里带了自动开启 Pages，
    不用再去 Settings 手动操作）
 5. 拿到链接：Settings → Pages 里会显示网址，形如
    `https://你的用户名.github.io/yangmao/`。收藏它，每天打开看。
-   之后每小时自动更新，不用再管。
+   之后每 15 分钟定时更新，不用再管。
 
 ## 数据源（2026-12-24 实测）
 
@@ -49,7 +57,7 @@
 | もくもくもこブログ | https://mokumokumoko.com/feed/ | HTTP 200，10 条，关键词过滤收 2 条 |
 | Darrel Wilson | https://darrelwilson.com/feed/ | HTTP 200，10 条，关键词过滤收 5 条 |
 | V2EX | https://www.v2ex.com/feed/tab/all.xml | HTTP 200，60 条，只收羊毛/免费相关 6 条 |
-| GitHub 搜索 | api.github.com/search/repositories（免登录） | HTTP 200，每小时只发 1 个请求（限额 60/小时），收 20 条 |
+| GitHub 搜索 | api.github.com/search/repositories（免登录） | HTTP 200，每次构建发 1 个请求，收 20 条 |
 
 本地运行结果（2026-12-24 更新后）：共收录 398 条（立减金/红包 146、优惠/兑换码 136、
 API/Token 49、免费游戏 27、域名/托管 16、AI会员 10、平台会员 10、服务器/云电脑 3、正版软件 1）。
@@ -59,7 +67,7 @@ API/Token 49、免费游戏 27、域名/托管 16、AI会员 10、平台会员 1
 | 网站 | 结果 |
 |---|---|
 | worthit.cv | ✅ 已加（WorthIt 出海羊毛周刊） |
-| github.com | ✅ 已加（免登录搜索 API 搜 free credits 等，每小时 1 个请求） |
+| github.com | ✅ 已加（免登录搜索 API 搜 free credits 等，每次构建 1 个请求） |
 | techno360.in | ✅ 已加 RSS |
 | mokumokumoko.com | ✅ 已加 RSS（日文学生优惠博客，关键词过滤） |
 | darrelwilson.com | ✅ 已加 RSS（关键词过滤） |

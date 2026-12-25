@@ -1,185 +1,274 @@
 ---
 version: alpha
-name: Gummed Prattle
-description: "A light, warm iOS style built from hand-cut coloured paper speech bubbles on a pale blue-grey page. Words are the pictures: quotes are set huge inside slightly crooked bubbles in tomato, butter, sky or pink, and the typeface itself changes with one attribute of the speaker, from fat rounded black to a calm serif. Navy #16234A handles all text and actions."
+name: Butter Hatch
+description: "A hand-kept journal on butter-cream paper: every title in a fat friendly serif, asides in its italic, tiny tracked caps for labels, pen-line doodles shaded with hatching and printed over an off-register butter spot, small 3:4 picture plates on muted grounds, and near-white sticker cards tilted a few degrees with one soft warm shadow. Bottle green appears only as a small live signal."
 colors:
-  primary: "#16234A"
-  accent: "#E5432B"
-  light:
-    canvas: "#E8EFF4"
-    ink: "#16234A"
-    secondary: "#55618A"
-    tomato: "#E5432B"
-    butter: "#FFCB42"
-    sky: "#93C8F2"
-    pink: "#FFB3C6"
-    tomato-lit: "#EB5B44"
-    butter-lit: "#FFD15E"
-    sky-lit: "#9ECEF4"
-    pink-lit: "#FFBBCC"
-    on-tomato: "#FFFFFF"
-    on-ink: "#FFFFFF"
-    grid: "#16234A1A"
-    paper-shadow: "#16234A38"
-    strip-shadow: "#16234A33"
-typography:
-  quote-full: { fontFamily: SF Pro Rounded, fontSize: 58px, fontWeight: 900, lineHeight: 1.19 }
-  quote-hero: { fontFamily: SF Pro Rounded, fontSize: 46px, fontWeight: 900, lineHeight: 1.19 }
-  voice-1: { fontFamily: SF Pro Rounded, fontSize: 34px, fontWeight: 900, lineHeight: 1.19 }
-  voice-2: { fontFamily: SF Pro Rounded, fontSize: 25px, fontWeight: 700, lineHeight: 1.19 }
-  voice-3: { fontFamily: SF Pro, fontSize: 23px, fontWeight: 600, lineHeight: 1.19 }
-  voice-4: { fontFamily: New York, fontSize: 23px, fontWeight: 500, lineHeight: 1.19 }
-  title: { fontFamily: SF Pro Rounded, fontSize: 28px, fontWeight: 800, lineHeight: 1.19 }
-  section: { fontFamily: SF Pro Rounded, fontSize: 22px, fontWeight: 800, lineHeight: 1.19 }
-  nav-title: { fontFamily: SF Pro, fontSize: 17px, fontWeight: 600, lineHeight: 1.2 }
-  body: { fontFamily: SF Pro, fontSize: 17px, fontWeight: 400, lineHeight: 1.31 }
-  button: { fontFamily: SF Pro, fontSize: 17px, fontWeight: 600, lineHeight: 1.0 }
-  subtitle: { fontFamily: SF Pro, fontSize: 16px, fontWeight: 400, lineHeight: 1.2 }
-  attribution: { fontFamily: SF Pro, fontSize: 15px, fontWeight: 400, lineHeight: 1.2 }
-  strip-label: { fontFamily: SF Pro Rounded, fontSize: 15px, fontWeight: 900, lineHeight: 1.0 }
-  bar-value: { fontFamily: SF Pro Rounded, fontSize: 14px, fontWeight: 700, lineHeight: 1.2 }
-  annotation: { fontFamily: SF Pro, fontSize: 14px, fontWeight: 400, lineHeight: 1.2 }
-  axis: { fontFamily: SF Pro, fontSize: 13px, fontWeight: 400, lineHeight: 1.2 }
-rounded:
-  bubble: 14px
-  bubble-tail: 2px
-  strip: 0px
-  bar: 0px
-  pill: 9999px
-spacing:
-  margin: 20px
-  bubble-padding: 18px
-  bubble-padding-vertical: 15px
-  bubble-padding-hero: 24px
-  bubble-gap: 12px
-  corner-drift: 5px
-  tail: 22px
-  tail-hero: 34px
-  tail-full: 42px
-  strip-height: 28px
-  strip-pitch: 36px
-  bar-gap: 8px
-  play-button: 46px
+  paper: "#F0EAD8"
+  sheet: "#F7F5EC"
+  sticker: "#FDFCF7"
+  ink: "#222322"
+  warm-ink: "#38332C"
+  secondary: "#696457"
+  faint: "#ABA38C"
+  hairline: "#D9D2BD"
+  butter: "#F8E098"
+  green: "#218871"
+  plate-sage: "#97A59A"
+  plate-clay: "#D3A48C"
+  plate-dusk: "#9DAAB4"
+  plate-plum: "#B7A0AB"
+  plate-straw: "#E9D08A"
+  plate-olive: "#AEAA82"
+  plate-dark: "#38332C"
 ---
 
-# Design System: Gummed Prattle (iOS)
+# Design System: Butter Hatch (iOS)
 
-All dimensions are iOS points (front matter writes `px`; 1px = 1pt). Reference device: iPhone 17 Pro, 402pt wide. Light mode is the only look. Translucent tokens are written as `#RRGGBBAA`.
+All dimensions are iOS points (front-matter `px` = pt), measured on a 430–440pt-wide phone; on a 390–402pt phone multiply display type (30pt and up), plates and sheet zones by about 0.9 and keep everything else. This file describes a *style*. The reference screens it was measured from happen to show one product; their subject, copy and numbers are examples only. Carry the treatment to whatever the product is.
 
 ## 1. Visual Theme & Atmosphere
 
-Gummed Prattle is a scrapbook page where the clippings are sentences. The page is a cool, pale blue-grey (`#E8EFF4`). On it sit speech bubbles that look cut from coloured craft paper with real scissors: straight edges, none quite level, a sharp little tail, a hairline of shadow where the paper lifts.
+Butter Hatch looks like a journal somebody keeps by hand and is quietly proud of. The whole screen is one flat sheet of butter-cream paper (`#F0EAD8`), edge to edge, behind the status bar and behind the tab bar, with no gradient and no texture. On that paper sits near-black ink (`#222322`), and ink does almost everything: it sets every title in a fat, soft, low-contrast serif; it draws every picture as a round-capped pen line; it fills the one big button; it underlines the active tab with a little squiggle.
 
-There are no photos, avatars or illustrations. **The words are the picture**, so they are set very large, and a single short line can fill half a screen.
+Three things make the style recognisable at a glance. **First, the serif.** Screen titles, card titles, row titles, item names, big numbers and even the label inside the primary button are bold serif; supporting sentences are the same serif in italic; only the tiny labels (dates, units, column heads) switch to a grotesk in tracked capitals. **Second, the pen.** Pictures are line drawings with 1.5–2pt round strokes, shaded with parallel hatch lines or solid black, never grey; and a pale butter yellow (`#F8E098`) is printed *under* the line a few points off register, like a cheap two-colour press. Wherever that butter sits is the thing that matters now. **Third, the stickers.** Most of the page is flat ink on paper with 1pt hairlines, but a few things — the item in progress, a small win, a note — are near-white cards (`#FDFCF7`) with a soft warm shadow, tilted 1–7 degrees as if stuck on by hand, overlapping each other and the edge of whatever is behind them.
 
-The signature idea is **lettering that carries meaning**. Pick one ordered attribute of whoever or whatever is speaking, such as age, skill level, seniority or how long ago it was, and split it into four steps. The first step is fat, round and loud; the last is a composed serif. A reader scrolling the list can feel the change before reading a label.
+Colour beyond that is rationed. Picture plates (small 3:4 tiles that stand for items) take one flat muted ground each from six dusty tones plus one warm black. Bottle green (`#218871`) is the single "live" signal: a status dot, one pill, the filled part of one gauge. The mood is warm, unhurried and a little funny; the page is mostly paper, with colour arriving in small rectangles.
 
 **Key Characteristics:**
-
-- Pale blue-grey page `#E8EFF4` with flat cut-paper bubbles in tomato, butter, sky and pink
-- Bubble corners drift 0–5pt off square; three fixed variants rotate through a list
-- Four-step type ladder: rounded black → rounded bold → SF Pro semibold → New York serif medium
-- Quotes at 23–58pt; everything else stays at 28pt or below
-- Navy `#16234A` for text, icons and the one filled action; no coloured buttons
-- Two contributors take opposite sides, as in a conversation
-- Paper strips as timeline bars; a zigzag torn end means "still going"
-- Shadows so tight (1.5pt) that paper lies on the page rather than floating
+- One flat butter-cream paper (`#F0EAD8`) under everything; light appearance by default
+- Fat bold serif for every title and number; serif italic for asides; 9–10pt tracked grotesk caps for labels
+- Ink pen-line pictures with hatch shading and an off-register butter (`#F8E098`) spot
+- 3:4 picture plates on flat muted grounds — a minority of small coloured rectangles on a quiet page
+- Sticker cards: `#FDFCF7`, 14–20pt corners, tilted, one soft warm shadow, overlapping allowed
+- Selection shown by a squiggle; green (`#218871`) only as a small live signal
 
 ## 2. Color Palette & Roles
 
-### Ink
+### Paper & Surfaces
+- **Paper** (`#F0EAD8`): the screen; also the tab-bar background and the fill of "not yet" markers.
+- **Sheet** (`#F7F5EC`): one step lighter; the large panel holding a calendar, chart or summary. Edge 1pt `#D9D2BD`. No shadow, never tilted.
+- **Sticker White** (`#FDFCF7`): sticker cards and round icon keys. Edge 0.7pt ink at 7% opacity.
+- **Hairline** (`#D9D2BD`): 1pt rules, dividers between figures, progress and gauge tracks, list separators.
 
-- **Navy** `#16234A`: titles, text on butter, sky and pink, icons, the filled button, playback bars.
-- **Slate blue** `#55618A`: attributions, subtitles, notes, axis labels.
-- **White**: text on tomato and on navy only.
+### Ink & Text
+- **Ink** (`#222322`): titles, numbers, line art, the primary button, selected states, progress fill.
+- **Warm Ink** (`#38332C`): secondary links, the dark plate ground, the tint of every shadow.
+- **Secondary** (`#696457`): caps labels, italic asides, timestamps, inactive tabs, steps not reached yet.
+- **Faint** (`#ABA38C`): days still to come, disabled text, outlines of future step markers.
 
-### Paper
+### Spot Colours
+- **Butter** (`#F8E098`): printed under line drawings, shifted 2–4pt right and 1.5–3pt down so it peeks out one side and leaves a sliver of paper on the other. Also the fill of the "current" marker. A spot, not a surface: never a card background, a button fill or text.
+- **Bottle Green** (`#218871`): the live signal — a 7pt status dot with a caps label in the same green; a capsule pill with white text; the value arc of a gauge; a 38pt round badge with a white glyph. One green signal per card, two or three small green things per screen at most.
 
-- **Tomato** `#E5432B`: the featured quote. One per screen, always with white lettering of 46pt or more.
-- **Butter** `#FFCB42` and **Sky** `#93C8F2`: the two standing identity colours, one per person or category. The same pair colours charts.
-- **Pink** `#FFB3C6`: an occasional third paper for variety in long lists. It carries no meaning in charts.
-- Each bubble has a faint sheen: colour + 10% white at the top-left corner, reaching the pure colour at the centre. Tomato `#EB5B44` → `#E5432B`, Butter `#FFD15E` → `#FFCB42`, Sky `#9ECEF4` → `#93C8F2`, Pink `#FFBBCC` → `#FFB3C6`. The full-screen quote is flat tomato.
+### Plate Grounds (content colour, not UI colour)
+Sage `#97A59A`, clay `#D3A48C`, dusk `#9DAAB4`, plum `#B7A0AB`, straw `#E9D08A`, olive `#AEAA82`, all drawn on in ink; and warm black `#38332C`, drawn on in butter line, for about one plate in six. Rotate through them so neighbours differ; they carry no meaning unless the product assigns one colour per category. On a plate the drawn subject is filled `#F7F5EC` (`#554E43` on the dark plate), not butter. Plate grounds never become backgrounds for cards, buttons, chips or chart bars.
 
-### Lines and shadow
+### Semantic
+- **Success / live / on track**: Bottle Green. **Error / destructive** (derived; not in the reference): brick `#B4533C` as text and 1.5pt outline only, no red fills.
+- **Dark appearance**, only if the product demands it: paper `#1E1C19`, sheet `#262320`, sticker `#2E2A26`, ink `#EFE8D6`, secondary `#A69F8E`; butter and green unchanged.
 
-- **Grid**: navy at 10%, 1pt.
-- **Bubble shadow**: navy at 22%, radius 1.5, y 1.5. **Strip shadow**: navy at 20%, radius 1, y 1. There are no other content shadows.
+## 3. Typography Rules
 
-Contrast: Navy on Canvas 13.2:1; Slate blue on Canvas 5.2:1; Navy on Butter 10.1:1, on Pink 9.1:1, on Sky 8.6:1; White on Navy 15.3:1. White on Tomato is 4.1:1 (3.6:1 on the lightest corner), which passes for large type only, so never set small white text on tomato. Butter (1.3:1) and Sky (1.5:1) barely separate from the page, so use them as large fills with navy labels, never as text or thin lines.
+### Font Family
+- **Display serif**: `Georgia` Bold — the fat, friendly, low-contrast serif for every title and number. Fallback: New York Bold / system serif bold, then `serif`. Titles are always Bold.
+- **Italic**: `Georgia` Italic, regular weight — asides, subtitles, inactive text tabs, the serial on a plate.
+- **Labels**: system grotesk (`SF Pro` / system sans) Semibold, ALL CAPS, tracked 13% of the size.
+- **Handwriting**: `Bradley Hand` Bold (fallback: a casual marker script, then the serif italic) — personal notes and sticker captions only.
+- **Chinese**: Georgia and the handwriting face have no Chinese glyphs. Set Chinese in `PingFang SC` — Semibold for titles, Regular for asides (no faked italic), Medium for labels with 0.5pt tracking instead of caps. Latin digits stay in the serif.
 
-## 3. Typography & Hierarchy
+### Hierarchy
 
-| Role | Font | Size | Weight | Tracking | Use |
-|---|---|---|---|---|---|
-| Quote, full | SF Pro Rounded | 58pt | 900 | 0 | Detail screen quote, about 69pt line pitch |
-| Quote, hero | SF Pro Rounded | 46pt | 900 | 0 | Featured bubble, about 55pt line pitch |
-| Voice 1 | SF Pro Rounded | 34pt | 900 | 0 | First step of the ladder, in lists |
-| Voice 2 | SF Pro Rounded | 24–25pt | 700 | 0 | Second step |
-| Voice 3 | SF Pro | 23pt | 600 | 0 | Third step |
-| Voice 4 | New York | 23pt | 500 | 0 | Final step, the system serif |
-| Title | SF Pro Rounded | 28pt | 800 | 0 | Screen headline, period headings in lists |
-| Section | SF Pro Rounded | 22pt | 800 | 0 | Second chart, speaker name on detail |
-| Nav title / button | SF Pro | 17pt | 600 | 0 | Inline bar title, action labels |
-| Body | SF Pro | 17pt | 400 | 0 | Context paragraph, line spacing 2, Slate blue |
-| Subtitle | SF Pro | 16pt | 400 | 0 | Line under a headline |
-| Attribution | SF Pro | 15pt | 400 | 0 | Name and step under a bubble |
-| Strip label | SF Pro Rounded | 15pt | 900 | 0 | Word printed on a timeline strip |
-| Annotation / axis | SF Pro | 14pt / 13pt | 400 | 0 | Notes beside strips; axis numbers |
+| Role | Font | Size | Notes |
+|------|------|------|-------|
+| Cover headline | Georgia Bold | 57pt | Line height 1.0, tracking -1.2pt; left-aligned, 2–3 words a line, 4–5 ragged lines on bare paper |
+| Sheet title | Georgia Bold | 52pt | Tracking -1pt; the period name, centred on the sheet (see Sheet for long names) |
+| Detail title | Georgia Bold | 31pt | Tracking -0.5pt, line height 1.05; two lines, beside a plate |
+| Screen title | Georgia Bold | 22pt | Header title; also the title in a hero sticker |
+| Section head | Georgia Bold | 20–21pt | |
+| Figure | Georgia Bold | 21–23pt | In a strip of three; 26pt inside a gauge |
+| Button label | Georgia Bold | 18pt | Paper-coloured on the ink capsule |
+| Row title | Georgia Bold | 16pt | List rows, steps, small sticker titles |
+| Text tab | Georgia Bold / Italic | 15pt | Active bold ink + squiggle; rest italic `#696457` |
+| Item title | Georgia Bold | 14.5pt | Under a plate in a grid, one line |
+| Aside | Georgia Italic | 12.5–15pt | `#696457`; subtitles, descriptions |
+| Small figure | Georgia Bold | 13–14pt | Percentages, calendar day numbers |
+| Caps label | System Semibold | 8.5–10.5pt | Tracking 13%, `#696457`; dates, units, counts |
+| Time / meta | System Medium | 12pt | Tabular digits, right-aligned, `#696457` |
+| Pill / tab-bar label | System Bold | 12.5 / 10.5pt | White on green / ink when active |
+| Hand note | Bradley Hand Bold | 16–20pt | Ink; notes and sticker captions |
 
-Principles: the ladder applies only to the quoted content; interface text never changes voice. When the step goes down in volume, the size goes down too. Leave natural leading. Use sentence case everywhere, no tracked capitals. Headlines are plain spoken sentences.
+### Principles
+- **Three voices, fixed jobs.** Bold serif states (names, titles, numbers). Italic serif murmurs (what is happening, a description). Tiny caps file things (dates, units, counts). Handwriting is the rare fourth voice, for the user's own words.
+- **Big jumps, few sizes.** A typical screen uses 22 / 16 / 14 / 9.5, plus at most one display size (31, 52 or 57).
+- **Numbers are serif and bold**, the unit attached ("500 g", "76%") or underneath as a caps label. No thin or monospaced display numerals.
+- **Left-aligned by default.** Centre only on the sheet (title, figure strip) and inside small stickers.
 
-## 4. Component & Surface Craft
+## 4. Component Stylings
 
-- **Cut bubble**: a polygon with four drifting corners rounded at 14pt and a tail with 2pt tips, filled as one shape. The tail grows from the bottom edge near the speaker's side. Measured from that side, its base spans 34–64pt and its tip lands at 24pt, 22pt below the body. Mirror it for the right-hand side.
-- **Corner drift** (inset from the true corner, x / y, in pt). Rotate the variants so neighbours differ:
+### Buttons
 
-| Variant | Top left | Top right | Bottom right | Bottom left |
-|---|---|---|---|---|
-| A | 0 / 5 | 2 / 0 | 4 / 1 | 0 / 2 |
-| B | 4 / 0 | 0 / 3 | 0 / 5 | 3 / 0 |
-| C | 2 / 3 | 4 / 0 | 1 / 0 | 0 / 4 |
+**Primary capsule** — full width inside 24pt margins, 56pt tall, ink fill, fully round ends, label Georgia Bold 18pt in paper `#F0EAD8`, no icon, no shadow. *Good for* the single committing action of a screen (start, save, finish). *Not for* secondary choices or rows of equal actions.
 
-- **Bubble padding**: 18pt sides, 15pt top and bottom, plus the tail height below. The hero uses 24pt sides, 20pt vertical and a 34pt tail.
-- **Attribution**: 15pt Slate blue, 3–5pt below the tail and 6pt in from the bubble edge. On the hero it tucks up beside the tail, indented 76pt.
-- **Full-screen quote**: the same bubble scaled until its top and sides leave the screen (it overhangs each side by 6pt and starts above the top edge). Only its bottom edge and 42pt tail stay visible. Text sits on the 20pt margin with 66pt from the last line to the tail tip.
-- **Timeline strip**: 28pt high, square corners, edges 1–1.5pt out of true, 9pt leading inset for the label. A finished strip has a straight right end. An ongoing one ends in four zigzag teeth, 6pt deep.
-- **Playback row**: 46pt navy disc with a 17pt white glyph, then 3.5pt navy capsules 3.5pt apart and 3–28pt tall, then a monospaced duration at the right edge.
-- **Bars**: standard system Liquid Glass. White glass groups secondary icons; one navy prominent glass pill holds the main action. Navy tint throughout, never a paper colour.
+**Text link** — Georgia Italic 15pt in `#38332C` with a 1.1pt squiggle underline 4pt below, centred 14pt under the capsule. *Good for* the alternative to the primary action. *Not for* navigation inside lists.
 
-## 5. Layout, Spacing & Rhythm
+**Round key** — 38pt circle, `#FDFCF7` fill, 1.5pt ink outline, a 15–16pt ink line glyph, no shadow. *Good for* header actions (add, share, back, more) and a row of 2–4 quick actions with a caps label under each. *Not for* anything needing a text label inside.
 
-- 20pt margin on every screen; bubbles hug their text and rarely reach full width.
-- Home: 28pt headline, one hero bubble 14pt below it, then two smaller bubbles side by side, 12pt apart, the right one dropped 14pt so the pair looks placed by hand. The rest stays empty above the bottom bar.
-- List: period headings at 28pt (10pt above, 8pt below), then bubbles 226–262pt wide, alternating left and right by contributor with matching tail direction. 8pt after each attribution. No dividers.
-- Statistics: finding headline, one-line subtitle, strip timeline 16pt below, legend, then a second section after 26pt.
-- Detail: quote fills roughly the top half. Below: 22pt name, short context, playback row 18pt later. Actions stay in the bottom bar.
-- Navigation is a stack without a tab bar; the bottom toolbar changes with each screen.
+**Status pill** — 30pt capsule, green fill, 12pt side padding, 12pt glyph + system Bold 12.5pt label in `#FDFCF7`. *Good for* the one live fact of a screen (time left, "on track"). *Not for* categories, filters or counts — those are caps labels or text tabs.
 
-## 6. Data, Media & Interactive States
+**Floating add button** — the reference puts "add" in a round key at the top right; prefer that. When the product needs a floating one: a 56pt ink circle, paper-coloured 22pt plus glyph, the sticker shadow, 20pt from the right edge and 16pt above the tab bar. Not green, not butter.
 
-- **Span chart**: one row per item at a 36pt pitch; x is an ordered scale such as age, week or version. The item name is printed on the strip. What it became, or its status, follows 8pt to the right in Slate blue on a canvas-coloured backing, so grid lines do not cross the words.
-- **Grid**: vertical 1pt lines only, at whole units; labels below in 13pt, with the unit named only on the first.
-- **Stacked columns**: square blocks, 2pt between the two identity colours, 8pt between columns. Totals above in 14pt rounded bold, categories below. No y axis.
-- **Legend**: 18 × 12pt square swatch, 7pt from a 14pt medium label.
-- **Filter**: text items in one glass capsule; the active one is semibold, the rest regular. No colour change.
-- **Open versus finished**: always shown by the torn or straight end, never by opacity or a badge.
-- **Media**: audio is welcome as a plain navy waveform. Photos and emoji are not part of the language.
+### Core Atoms
 
-## 7. Do's & Don'ts
+**Picture plate** — the unit of content. A rectangle about 3:4 (width ÷ height ≈ 0.76), one flat plate ground, a 0.7pt ink edge at 14% opacity, a small shadow. At 80pt wide and up it carries a keyline frame inset 6pt (0.9pt, ink at 55%), a serial such as "No. 30" in Georgia Italic 10.5pt centred near the top, and one line drawing filling the lower two thirds; smaller plates carry only the drawing. Sizes and corners: 37×47 (5pt) in a calendar cell; 40×52 (6pt) leading a list row; about 107×140 (8pt) in a three-column grid; 92×122 (8pt) in a hero sticker; 136×180 (10pt) as a detail hero. Hero plates tilt -3°. *Good for* anything collected or logged one at a time — an entry, a book, a session, a habit, a plant. If the item has no picture, draw its line icon (ink, about 45% of the plate width) over a `#F7F5EC` disc. *Not for* photos, avatars, or decoration with no item behind it.
 
-**Do**
+**Bookmark ribbon** — a 20×38pt ribbon with a V notch at the bottom, 1.6pt ink outline, butter fill shifted 2pt right and 1.5pt down, hanging over the top edge of a card or plate, 22pt in from the right corner and sticking 6–11pt above the edge. *Good for* marking the one item that is open or in progress; one per screen. *Not for* favourites on every row.
 
-- Tie the four type voices to one real, ordered attribute and apply them without exception.
-- Set quotes as large as the bubble allows and keep each one short.
-- Let bubbles be crooked by a few points and vary the variant between neighbours.
-- Keep butter and sky bound to the same person or category in lists and charts.
-- Use navy for every action.
+**Squiggle** — a small sine line, 1.5pt ink, round caps, amplitude about 2pt, wavelength 9pt: under the active text tab (7pt below, as wide as the word), 22pt wide under the active tab-bar label, and 76pt wide as a flourish under a handwritten note. It is the style's only "selected" indicator. Without a path API, chain small clipped arcs; keep it wavy — never a straight bar or a filled pill.
 
-**Don't**
+**Thin bar** — a 4pt-tall capsule: track `#D9D2BD`, fill ink, with a caps label above left and a bold serif 13pt percentage above right. *Good for* progress of one thing toward its end. *Not for* comparing many values. Never thicker, never green.
 
-- Don't rotate whole bubbles or tilt the text; only the edges are uneven.
-- Don't use perfect rounded rectangles, outlines or soft floating shadows.
-- Don't put more than one tomato bubble on a screen, or set small white text on it.
-- Don't mix voices inside one quote or use them for interface labels.
-- Don't add avatars, photos, stickers or paper textures.
-- Don't use a paper colour for buttons, links or selection.
+**Step marker / check** — a circle with a 1.5pt outline, 18pt in a timeline, 22–24pt as a checkbox. Done: ink fill, paper-coloured heavy check. Current or due now: butter fill, ink outline. Not done: paper fill, ink outline (`#ABA38C` outline for steps that cannot be acted on yet). No green ticks.
+
+### Navigation
+
+**Screen header** — 20pt side margins, 6pt above, 12pt below. Left: a 40pt round line-drawn avatar (1.4pt ink circle, butter disc off register behind it); 12pt gap; a caps label 9.5pt (the date or context) over the screen title, Georgia Bold 22pt. Right: one round key. No bar background, no divider.
+
+**Detail header** — round key with a back chevron left, round key with "more" right, a centred caps label 10.5pt in ink between them (the item's serial or category). The real title sits below in the content.
+
+**Text tabs** — plain words in a row, 20pt apart, from the 20pt margin. Active: Georgia Bold 15pt ink + squiggle. Others: Georgia Italic 15pt `#696457`. Optional 13pt sort glyph at the far right. *Good for* 2–5 filters or a period switch (Week / Month / Year). *Not for* more options than fit the row — never let the row be covered or clipped; no chip outlines, no filled segments.
+
+**Tab bar** — the reference has a four-item bar and it is part of the look; keep it whenever the product has top-level sections. Paper background, no blur, no shadow. Across its top edge runs one 1.4pt ink line with a very slow, shallow wave (a straight 1.4pt ink line is an acceptable fallback). Equal-width items: a 20pt line glyph, 4pt gap, system 10.5pt label, then a 22pt squiggle under the active item only. Active: ink, bold label. Inactive: `#696457`, medium label. Three to five items.
+
+### Cards & Surfaces
+
+**Hero sticker** (the "now" card) — full width inside 20pt margins, about 154pt tall, `#FDFCF7`, 18pt corners, 16pt padding, sticker shadow, itself not tilted. Left: a 92×122 plate tilted -3°; 16pt gap. Right, top to bottom: a 7pt green dot + green caps label 9.5pt (status); the title, Georgia Bold 22pt; one italic aside 14pt `#696457`; pinned to the bottom, a caps label and bold 13pt percentage over a thin bar. A bookmark ribbon hangs over the top-right edge. *Good for* the one thing in progress or due now — the current session, today's target, the active plan. *Not for* a stack of several: a second hero becomes a plain list row.
+
+**Sheet** — `#F7F5EC`, 20pt corners, 1pt `#D9D2BD` edge, no shadow, 16pt from the screen edges, 10pt inner side padding. Its top 128pt is a title zone: the period name centred in Georgia Bold 52pt, the year in bold serif 16pt just under it, and one pen doodle either side (each 60–70pt wide, vertically centred on the title, one tilted about -28°, butter off register, a sparkle or two). The doodles matter as much as the name: if the name is long, shrink it (down to 34pt) or abbreviate it until each doodle keeps at least 56pt of clear width. Then a hairline, a strip of three figures, a hairline, and the body — a calendar or a chart. *Good for* month and period summaries. *Not for* lists of rows (those sit on bare paper) or small widgets.
+
+**Small stickers** — near-white cards for small wins, each tilted and overlapping. The reference places three below the sheet, rotated -7°, +5° and +3°, overlapping one another and biting 12pt into the sheet's bottom edge.
+- *Sketch sticker*: 14pt corners, 12pt padding, about 120×110pt; a 96×66pt pen drawing with butter off register and one sparkle; beneath it a handwritten caption 16pt on one line (two or three words).
+- *Gauge sticker*: 20pt corners, about 160pt wide. A half-circle gauge 124×62pt, 7pt round-ended stroke, track `#D9D2BD`, value arc green; a bold serif 26pt number in the mouth of the arc; a Georgia Bold 13.5pt title 10pt below; a one-line caps label 8.5pt ("31 of 52 done").
+- *Badge pill*: a capsule about 56pt tall, padding 8 left / 18 right: a 38pt green circle with a 17pt white filled glyph, 10pt gap, Georgia Bold 16pt over Georgia Italic 12.5pt. Good for a streak or a count with a unit ("12 weeks / in a row").
+
+Placement rules for all stickers: they overlap edges and empty paper, never text, numbers or controls; they stay at least 8pt inside the screen and clear of the tab bar; if the free band is under 150pt tall use two stickers, not three; more than three reads as clutter. Each holds one fact — never a table, a form or a list.
+
+**Note card** — a sticker with 14pt corners, tilted -1.4°, padding 16–18pt: caps label 9.5pt, the note in handwriting 20pt ink, then a 76pt squiggle. A drawn pencil (about 84×96pt, rotated 38°, butter off register) hangs off its top-right corner. *Good for* user-written text, a tip, an empty-state message. *Not for* system or legal copy.
+
+### Lists
+
+**Step list (timeline)** — rows on bare paper at 20pt margins, no card. Left: the step marker, joined to the next by a 1.5pt vertical line (ink between done steps, `#D9D2BD` after). 14pt gap. Then the row title, Georgia Bold 16pt (`#696457` for steps to come), and at the far right the time in system Medium 12pt `#696457`. Rows 18pt apart. The current row opens: a thin bar 10pt under the title, then an italic 13pt aside left and a bold 13pt percentage right. *Good for* ordered stages, a day's schedule.
+
+**Plain list row** (derived, for ordinary lists) — 60–64pt tall on bare paper, separated by 1pt hairlines starting at the text edge. Leading: a 40×52 plate. Then a Georgia Bold 16pt title over an italic 13pt aside. Trailing: a check marker, a small bold serif figure or a time. Done rows keep the ink title; no strike-through, no chevrons unless the row navigates, no card behind each row.
+
+**Section head** — Georgia Bold 20–21pt left; on the same baseline at the right, a caps label 9.5pt summarising the section ("9 items · 4,250 g", "Step 3 of 5"). 26pt above, 14pt below.
+
+**Shelf grid** — three columns at 20pt margins, 16pt column gap, 20pt row gap. Each cell: a plate, 10pt, the item title Georgia Bold 14.5pt on one line, 4pt, a caps label 8.5pt (date · one fact). *Good for* collections and history.
+
+### Data
+
+**Figure strip** — a hairline, three equal columns, a hairline; 13–14pt padding above and below. Each column centred: the number in bold serif 21–23pt, 5pt gap, a caps label 9pt. Columns split by 1×36pt hairlines. *Good for* the two to four headline numbers of a screen or item. *Not for* one lonely number (use a gauge sticker) or more than four.
+
+**Calendar** — inside a sheet. A row of weekday caps labels 9pt, then rows 56pt tall, seven equal columns. An ordinary day is its number in bold serif 14pt (`#696457` if past, `#ABA38C` if to come). A day that holds an entry shows a 37×47 plate instead of the number, with a small line drawing and no number. Today gets a 1.5pt ink rounded outline (8pt corners) 4pt outside its plate or number. **Keep the calendar mostly paper:** in the reference about a third of the days carry plates. If nearly every day would qualify (a daily habit, a daily log), reserve plates for the standout days — a perfect day, a record, a milestone — and mark ordinary completed days with the number in ink and a 4pt ink dot under it; missed days stay `#696457` with no dot. Never green dots, never a full grid of coloured cells.
+
+**Half gauge** — as in the gauge sticker; the only place a thick green stroke appears.
+
+**Charts** (derived; the reference has none). Draw them as the pen would. *Bars:* 8pt-wide ink bars with round tops on a 1pt hairline baseline, 6–10pt apart; empty days are 3pt `#D9D2BD` stubs; the highlighted bar (today or the best) gets a butter copy of itself shifted 3pt right and 2pt down behind it. Caps labels 9pt beneath; at most two hairline gridlines; one handwritten remark with a sparkle may point at the peak. *Lines:* a 1.8pt ink polyline with round joins, 6pt paper-filled ink-ringed points, the last one butter-filled. No gradient fills, no green or multi-coloured series. Charts sit on a sheet or bare paper, never in a shadowed card.
+
+### Input Fields (derived)
+A field is a line, not a box: a caps label 9.5pt, the value in Georgia Bold 18pt, a 1.5pt ink rule beneath (hairline when empty, placeholder in italic `#ABA38C`).
+
+### Drawing Rules
+- Line: ink, 1.5–2pt, round caps and joins. Main outlines may be gone over twice (a second half-width line at 45% opacity, shifted 1pt) for a hand-drawn wobble.
+- Shade: hatch lines 0.9–1pt wide, 3–5pt apart, at about -57° or vertical, on the shadow side only. Or solid ink. Never grey fills or gradients.
+- Spot: butter in the subject's own outline, shifted 3–4% of its width right and down.
+- Garnish: an eight-point pen asterisk (radius 4–7pt) and loose clusters of 3–5 ink dots beside a drawing; two or three per drawing.
+- Subjects are everyday objects of the product's world, drawn plainly and a little wonkily; a solid-black animal or figure adds humour to a cover.
+- If the stack cannot draw paths, compose: a line icon (ink, 1.75pt stroke) over a butter copy of itself or a butter disc shifted 3–4pt right and down, with a sparkle and a few dots; hatch as 5–8 thin ink lines rotated -57° clipped inside a rounded shape. Never substitute photos, 3D renders, emoji or multi-colour filled icons.
+
+## 5. Layout Principles
+
+### Spacing System
+- Base unit 2pt; common steps 4, 7, 10, 12, 14, 16, 18, 20, 24, 26.
+- Side margin 20pt (cover 24pt; sheet 16pt). Sections 26pt apart; a section head sits 14pt above its content.
+- Hairlines run margin to margin; inside a sheet, its inner width.
+
+### How a Typical Home Screen Is Assembled
+For a first screen that needs summary numbers, a small chart, quick actions, a recent list and a tab bar, top to bottom:
+1. **Screen header** — avatar, caps date, serif title, one round key (add).
+2. **Hero sticker** — the item in progress or due now: tilted plate left; green dot + caps status, serif title, italic aside, thin bar with percentage right; bookmark ribbon on its top edge.
+3. **Figure strip** — the day's or period's three headline numbers between two hairlines, 20–24pt below the hero. Hero and strip do different jobs (one item vs. the totals); keep both when there is room, the strip alone when nothing is in progress.
+4. **Small chart** — if needed, a week of pen bars about 90pt tall on bare paper under a section head.
+5. **Quick actions** — the text-tab row when they filter the list below, or a row of 3–4 round keys with caps labels when they are actions.
+6. **Section head + items** — a shelf grid of plates when items are things; plain list rows or a step list when they are tasks; 3–6 visible, the rest scrolls.
+7. **One small sticker** (optional) — a badge pill or sketch sticker tilted 3–5°, parked on empty paper: at the right end of the figure strip's lower hairline, or beside the section head. It stops the screen looking like a form, but skip it rather than cover text.
+8. **Tab bar.**
+
+Other screens: a summary/statistics screen is header → one sheet (title zone, figure strip, calendar or chart) → a cluster of two or three tilted stickers biting into the sheet's bottom edge → tab bar. A detail screen is detail header → tilted hero plate with the title block beside it (caps date, 31pt title, italic aside, status pill) → figure strip → section head + step list → note card. A cover is a small serif wordmark left and a caps label right; the 57pt headline in short lines; a large pen drawing across the lower half running off both edges; the ink capsule; the italic link.
+
+### Whitespace Philosophy
+- **Paper is the frame.** Most content sits directly on the paper; containers are the exception (one hero sticker, one sheet, a few small stickers).
+- **Straight things stay straight.** Lists, grids, the sheet, the header and the tab bar are never rotated. Only stickers, hero plates and note cards tilt.
+- **Colour comes in small rectangles.** Plates are scattered accents; a screen that is more than about a fifth plate colour has lost the paper.
+
+### Border Radius Scale
+- 5–6pt: day plates, row plates
+- 8–10pt: plates, today's outline
+- 14pt: note card, sketch sticker
+- 18–20pt: hero sticker, gauge sticker, sheet
+- Full: capsule button, pills, badge pill, round keys, progress bars
+
+## 6. Depth & Elevation
+
+| Level | Treatment | Use |
+|-------|-----------|-----|
+| Paper (0) | none | Screen, lists, grids, figure strips, header, tab bar |
+| Sheet (0) | 1pt `#D9D2BD` edge, no shadow | Calendar / summary panel |
+| Plate (1) | `rgba(56,51,44,0.16)` y 3 blur 5; y 1.5 blur 2.5 at calendar size; `0.20` y 6 blur 9 at detail-hero size | Picture plates |
+| Sticker (2) | `rgba(56,51,44,0.16)` y 7 blur 12, plus `rgba(56,51,44,0.06)` y 1 blur 1.5, plus a 0.7pt edge of ink at 7% | Hero sticker, small stickers, note card, floating add button |
+
+**Shadow philosophy:** a shadow means "this was stuck on top". Shadows are warm (tinted `#38332C`), soft and short — never black, never a glow. Buttons, round keys, pills, the sheet and the tab bar cast none. Overlap is real: stickers may cover each other and the sheet's edge, and the bookmark and the note's pencil hang past their card's outline.
+
+
+## 7. Do's and Don'ts
+
+### Do
+- Set every title, name and number in the bold serif; asides in its italic; labels in tiny tracked caps
+- Print butter under line drawings, off register; use it to say "this one, now"
+- Give collected items a 3:4 plate with a flat muted ground and a pen drawing
+- Tilt stickers, hero plates and notes a few degrees and let them overlap edges; keep everything else square
+- Mark "selected" with a squiggle and "in progress" with a bookmark ribbon, a butter marker or a thin ink bar
+
+### Don't
+- Don't use sans-serif for titles or numbers, or light serif weights
+- Don't use pure white `#FFFFFF` or pure black `#000000`
+- Don't shade with grey or gradients, or register the butter fill perfectly
+- Don't add a third spot colour, or use plate grounds for cards, buttons, chips or whole grids
+- Don't use green for decoration, progress bars or rows of "done" marks
+- Don't put every section in a white card — only the hero, small wins and notes are stickers
+- Don't let a sticker cover text or controls, or tilt lists, the sheet, the header or the tab bar
+- Don't use photos, emoji, 3D or multi-colour filled icons where a pen drawing belongs
+
+## 8. Responsive Behavior
+
+- **Widths:** values here are for 430–440pt. At 390–402pt: cover headline 52pt, sheet title up to 46pt, calendar rows 50pt with 33×42 day plates, hero plate 84×112. On tablets cap the content column at 560pt.
+- **Safe areas:** paper runs under the status bar and home indicator; the primary capsule and its italic link sit just above the bottom safe area.
+- **Overflow:** when a screen is too tall, drop the optional sticker first, then shorten lists. Never shrink titles below the table sizes, and never clip a sticker at the screen edge.
+
+## 9. Agent Prompt Guide
+
+### Quick Color Reference
+- Paper `#F0EAD8` · Sheet `#F7F5EC` · Sticker `#FDFCF7` · Hairline `#D9D2BD`
+- Ink `#222322` · Warm ink / shadow tint `#38332C` · Secondary `#696457` · Faint `#ABA38C`
+- Butter spot `#F8E098` · Live green `#218871`
+- Plate grounds: `#97A59A` `#D3A48C` `#9DAAB4` `#B7A0AB` `#E9D08A` `#AEAA82`, dark `#38332C` with butter line
+
+### Example Component Prompts
+- "Build a tick-off row: 62pt tall on bare paper, a `#D9D2BD` hairline below from the text edge. Leading 40×52pt plate with a line icon; Georgia Bold 16pt title; Georgia Italic 13pt aside in `#696457`; trailing 24pt check marker — ink fill with a paper check when done, butter fill with ink outline when due now, paper fill with a 1.5pt ink outline otherwise."
+
+### Iteration Guide
+1. Paper is `#F0EAD8` everywhere; white `#FDFCF7` appears only on stickers and round keys.
+2. If a title or number is not bold serif, fix that first — it is the biggest single tell.
+3. Count the green (two or three small things) and the butter (under drawings, on the "current" marker).
+4. Something should be tilted and overlapping an edge — a sticker, a hero plate, a note; everything else is square, and no sticker covers text.
+5. Squint: the screen should read as paper with a few small coloured rectangles, not a colour grid.
+6. If the screen looks like a settings form — rows of identical white cards — remove the cards, put the rows on paper, and add one sticker.

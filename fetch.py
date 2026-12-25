@@ -324,6 +324,9 @@ def render_html(data):
         return ""
 
     def card(item, index):
+        template = item is None
+        if template:
+            item = dict(title="", link="", category=DEFAULT_CATEGORY, source="", summary=" ")
         # RSS 文本只进入转义后的 HTML，不拼入可执行脚本或事件处理器。
         title = '<span class="title">' + html.escape(item["title"]) + '</span>'
         link = item["link"].strip()
@@ -332,7 +335,7 @@ def render_html(data):
             valid = url.scheme in ("http", "https") and url.hostname
         except ValueError:
             valid = False
-        if valid:
+        if valid or template:
             title = (f'<a href="{html.escape(link, quote=True)}" target="_blank" '
                      f'rel="noopener noreferrer">{title}{icon("arrow")}</a>')
         category = item["category"]
@@ -718,11 +721,47 @@ html[lang=en] .search input::placeholder { font-size: var(--aside) }
   html[lang=en] #refresh span { display: none }
   html[lang=en] #refresh { justify-content: flex-end }
 }
+/* 收藏入口与卡片书签 */
+#saved .icon, .save[aria-pressed=true] .icon { fill: var(--butter) }
+.save {
+  display: inline-flex; align-items: center; justify-content: flex-end; margin-left: auto;
+  min-width: 5em; min-height: 36px; gap: var(--s1); white-space: nowrap;
+  color: var(--secondary); font: 500 var(--time)/1.5 var(--sans);
+}
+.save .icon { font-size: var(--row) }
+.reading-tools .more { align-self: center }
+.lead .ribbon { cursor: pointer }
+.save[aria-pressed=true], .save:hover { color: var(--ink); font-weight: 600 }
+.save:hover .icon { fill: var(--butter) }
+#saved-tools {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  margin: 0 0 var(--s8); gap: var(--s1) var(--s6); color: var(--secondary);
+  font: var(--time)/1.6 var(--sans);
+}
+#saved-tools button { min-height: 36px; text-decoration: underline; text-underline-offset: 4px; color: var(--ink) }
+#saved-tools button + button { margin-left: var(--s7) }
+#saved-tools button:disabled { opacity: .5; cursor: default }
+#refresh-status button { pointer-events: auto; color: var(--butter); margin-left: var(--s5); text-decoration: underline }
+#count:empty { display: none }
+@media(max-width:699px) {
+  #feeds { width: 100%; column-gap: var(--s6); row-gap: 0 }
+  #count { margin-left: auto }
+  .save { min-height: 40px }
+}
+@media(max-width:439px) {
+  #feeds { justify-content: space-between; column-gap: var(--s2) }
+  #count { flex-basis: 100%; margin-top: var(--s2) }
+  #saved-tools { margin-bottom: var(--s4) }
+}
+@media(max-width:374px) {
+  #feeds { font-size: var(--row) }
+}
 </style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M5 3.5Q5 2 6.5 2h11Q19 2 19 3.5V22l-7-5-7 5Z"/></symbol>
   <symbol id="art-ticket" viewBox="0 0 80 80">
     <g transform="rotate(-16 40 40)">
       <path fill="var(--subject)" d="M6 19h68v14c-10 0-10 15 0 15v14L6 61V48c11 0 11-15 0-15Z"/>
@@ -919,6 +958,9 @@ html[lang=en] .search input::placeholder { font-size: var(--aside) }
         </svg><span>重点关注</span>
       </button>
       <button class="feed" id="latest" aria-pressed="true" aria-controls="list">最新情报</button>
+      <button class="feed" id="saved" aria-pressed="false" aria-controls="list">
+        <svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg><span>我的收藏</span>
+      </button>
       <span id="count" role="status"></span>
     </h2>
     <div class="views" role="group" aria-label="显示方式">
@@ -927,6 +969,11 @@ html[lang=en] .search input::placeholder { font-size: var(--aside) }
     </div>
   </div>
   <p id="focus-note" hidden></p>
+  <div id="saved-tools" hidden>
+    <span id="saved-note"></span>
+    <div><button id="export"></button><button id="import"></button></div>
+    <input type="file" id="backup" accept=".json,application/json" hidden>
+  </div>
   <div id="list">
 ''' + cards + '''
   </div>
@@ -938,6 +985,12 @@ html[lang=en] .search input::placeholder { font-size: var(--aside) }
 </main>
 <p class="wrap translation-note"></p>
 <footer class="wrap">自动聚合公开 RSS，未经人工核实，领取条件以官方页面为准；<wbr>绑卡、实名、自动续费等请自行判断，本站不代领、不收集个人信息。</footer>
+<template id="save-button">
+  <button class="save" type="button" aria-pressed="false">
+    <svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg><span>收藏</span>
+  </button>
+</template>
+<template id="saved-card">''' + card(None, 1) + '''</template>
 <div id="refresh-status" role="status" aria-live="polite" aria-atomic="true"></div>
 <button id="top" aria-label="返回顶部" title="返回顶部" hidden><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
 ''' + MARKER + payload + '''</script>
@@ -946,7 +999,7 @@ const $ = selector => document.querySelector(selector);
 const search = $('#q');
 const chips = [...document.querySelectorAll('.chip')];
 const localeKey = 'yangmao.readingLanguage';
-let language = 'zh', category = '', focused = false;
+let language = 'zh', category = '', feed = 'latest';
 // 先看时效性强、门槛低的情报，同一优先级保持原时间顺序。
 const reasons = {
   soon: ['即将截止', 'Ending soon'],
@@ -972,26 +1025,182 @@ const sources = {
   '省省吧·AI大模型':'Shengshengba · AI', '云天明出海':'Yun Tianming',
   'WorthIt 出海羊毛周刊':'WorthIt Weekly', 'もくもくもこブログ':'Mokumokumoko'
 };
+// 只保存可回查的文本字段，导入和回显都不解析用户提供的 HTML。
+const savedKey = 'miemie.bookmarks.v1';
+const keyOf = data => data.link || JSON.stringify([data.source, data.original[0]]);
+function readSaved(raw) {
+  const data = JSON.parse(raw);
+  if (data.version !== 1 || !Array.isArray(data.items)) throw Error('Invalid backup');
+  const records = new Map();
+  for (const row of data.items) {
+    const {link, category, date, savedAt, original, source, localized} = row;
+    if (![link, date, source, category].every(v => typeof v === 'string') ||
+        !category || !Object.hasOwn(categories, category) ||
+        (link && !['https:', 'http:'].includes(new URL(link).protocol)) ||
+        (date && !Number.isFinite(Date.parse(date))) ||
+        !Number.isFinite(new Date(savedAt).getTime()) || typeof savedAt !== 'number' ||
+        !Array.isArray(original) || original.length !== 2 || !original.every(v => typeof v === 'string') ||
+        !Array.isArray(localized) || localized.length !== 2 ||
+        !localized.every(pair => Array.isArray(pair) && pair.length <= 2 &&
+          pair.every(v => v === null || typeof v === 'string'))) throw Error('Invalid record');
+    records.set(keyOf(row), {link, category, date, savedAt, original, source, localized});
+  }
+  return records;
+}
+function loadSaved() {
+  const raw = localStorage.getItem(savedKey);
+  return raw === null ? new Map() : readSaved(raw);
+}
+function serialize(records) {
+  return JSON.stringify({version: 1, items: [...records.values()]});
+}
+let saved = new Map(), storageError = false, savedEntries = [];
+try { saved = loadSaved() } catch { storageError = true }
+
+function makeEntry(card, data) {
+  const title = card.querySelector('.title');
+  const summary = card.querySelector('.summary');
+  const source = card.querySelector('.source');
+  const {original, localized} = data;
+  const sourceNames = [data.source, Object.hasOwn(sources, data.source) ? sources[data.source] : data.source];
+  const text = [...original, ...localized.flat(), ...sourceNames].join(' ').toLowerCase();
+  const button = $('#save-button').content.firstElementChild.cloneNode(true);
+  card.querySelector('.reading-tools').append(button);
+  const entry = {card, title, summary, original, localized, source, sourceNames, text,
+    data, key:keyOf(data), button, showOriginal:false};
+  button.onclick = () => toggleSaved(entry);
+  return entry;
+}
 function readEntries(root) {
   const dictionary = new Map(Object.entries(JSON.parse(root.querySelector('#reading-v1').textContent)));
-  function readCard(card) {
-    const title = card.querySelector('.title');
-    const summary = card.querySelector('.summary');
-    const source = card.querySelector('.source');
-    const original = [title.textContent, summary?.textContent || ''];
-    const localized = original.map(text => dictionary.get(text) || []);
-    const sourceNames = [source.textContent, sources[source.textContent] || source.textContent];
-    const text = [...original, ...localized.flat(), ...sourceNames].join(' ').toLowerCase();
-    return {card, title, summary, original, localized, source, sourceNames, text, showOriginal:false};
-  }
-  const entries = [...root.querySelectorAll('#list > article')].map(readCard);
-  // “最新收录”独立展示，切换筛选时不移动头条，也不影响它的原文和展开状态。
-  const headline = entries.length ? readCard(entries[0].card.cloneNode(true)) : null;
+  const cards = [...root.querySelectorAll('#list > article')];
+  const copy = cards[0]?.cloneNode(true);
+  const entries = cards.map(card => {
+    const original = [card.querySelector('.title').textContent, card.querySelector('.summary')?.textContent || ''];
+    return makeEntry(card, {
+      original, localized: original.map(text => dictionary.get(text) || []),
+      link: card.querySelector('a')?.href || '', category: card.dataset.cat,
+      source: card.querySelector('.source').textContent, date: card.querySelector('time')?.dateTime || ''
+    });
+  });
+  const headline = copy ? makeEntry(copy, entries[0].data) : null;
   return {entries, headline};
 }
 let {entries, headline} = readEntries(document);
-const allCards = () => headline ? [headline, ...entries] : entries;
+const allCards = () => [...(headline ? [headline] : []), ...entries, ...savedEntries];
+function setSavedButton({button, key}) {
+  const active = saved.has(key);
+  button.setAttribute('aria-pressed', active);
+  button.querySelector('span').textContent = active ? t('已收藏', 'Saved') : t('收藏', 'Save');
+  button.title = active ? t('取消收藏', 'Remove from saved') : t('收藏这条情报', 'Save this deal');
+  button.setAttribute('aria-label', button.title);
+  const ribbon = button.closest('article').querySelector('.ribbon');
+  if (ribbon) ribbon.querySelector('path').setAttribute('fill', active ? 'var(--butter)' : 'var(--sheet)');
+}
+const savedIcons = ''' + json.dumps(icons, ensure_ascii=False) + ''';
+const savedColors = ''' + json.dumps(grounds) + ''';
+function savedCard(data, index) {
+  const card = $('#saved-card').content.firstElementChild.cloneNode(true);
+  card.dataset.cat = data.category;
+  const a = card.querySelector('a');
+  if (data.link) a.href = data.link;
+  else a.replaceWith(a.querySelector('.title'));
+  if (!data.original[1]) {
+    card.querySelector('.summary').remove();
+    card.querySelector('.more').remove();
+  }
+  if (data.date) {
+    const time = document.createElement('time');
+    time.dateTime = data.date;
+    time.textContent = data.date.slice(0, 16).replaceAll('-', '/').replace('T', ' ');
+    card.querySelector('.unknown-date').replaceWith(time);
+  }
+  card.querySelector('.serial').textContent = 'No. ' + String(index + 1).padStart(2, '0');
+  const plate = card.querySelector('.plate');
+  const color = savedColors[index % savedColors.length];
+  plate.classList.toggle('dark', color === 'dark');
+  plate.style.setProperty('--ground', 'var(--plate-' + color + ')');
+  plate.querySelector('.sketch use').setAttribute('href', '#art-' + (savedIcons[data.category] || 'book'));
+  const entry = makeEntry(card, data);
+  renderEntry(entry);
+  bindCard(entry);
+  return entry;
+}
+function updateSavedTools() {
+  $('#saved-note').textContent = storageError
+    ? t('无法读取收藏，请检查浏览器的存储设置。', 'Cannot read saved deals. Check browser storage settings.')
+    : t('仅保存在当前浏览器，换设备前请先导出。',
+        'Newest saves first. Export before switching devices or clearing this browser.');
+  $('#export').disabled = !saved.size;
+}
+function refreshSaved() {
+  updateSavedTools();
+  for (const entry of allCards()) setSavedButton(entry);
+  if (feed === 'saved') showFeed();
+}
+function changeSaved(change) {
+  try {
+    const next = loadSaved();
+    change(next);
+    localStorage.setItem(savedKey, serialize(next));
+    saved = next;
+  } catch {
+    announce(t('收藏未更改，请检查浏览器存储权限和剩余空间。', 'No changes saved. Check browser storage access and space.'));
+    return false;
+  }
+  storageError = false;
+  refreshSaved();
+  return true;
+}
+function toggleSaved({key, data}) {
+  const previous = saved.get(key);
+  if (previous) {
+    if (changeSaved(next => next.delete(key))) {
+      announce(t('已取消收藏', 'Removed from saved'), true, () => {
+        if (changeSaved(next => next.set(key, previous))) announce(t('已恢复收藏', 'Restored'));
+      });
+    }
+  } else if (changeSaved(next => next.set(key, {...data, savedAt:Date.now()}))) {
+    announce(t('已加入「我的收藏」', 'Added to Saved'));
+  }
+}
+window.addEventListener('storage', event => {
+  if (event.key !== savedKey && event.key !== null) return;
+  try { saved = loadSaved(); storageError = false } catch { storageError = true }
+  refreshSaved();
+});
+$('#export').onclick = () => {
+  const a = document.createElement('a');
+  const day = new Date(Date.now() + 8*3600000).toISOString().slice(0,10);
+  a.download = 'V1.0-咩咩小报收藏-' + day + '.json';
+  a.href = URL.createObjectURL(new Blob([serialize(saved)], {type:'application/json'}));
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+};
+$('#import').onclick = () => $('#backup').click();
+$('#backup').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  let incoming;
+  try {
+    if (file.size > 10 * 1024 * 1024) throw Error('Too large');
+    incoming = readSaved(await file.text());
+  } catch {
+    announce(t('导入失败，请选择本站导出的收藏文件。', 'Choose a valid Saved backup from this site.'));
+    return;
+  }
+  let added = 0;
+  if (changeSaved(next => {
+    for (const [key, row] of incoming) {
+      if (next.has(key)) continue;
+      next.set(key, row);
+      added++;
+    }
+  })) announce(t('已导入 ' + added + ' 条新收藏', 'New saves imported: ' + added));
+};
 function renderEntry(entry) {
+  setSavedButton(entry);
   const {card, title, summary, original, localized, source, sourceNames, showOriginal} = entry;
   const index = language === 'zh' ? 0 : 1;
   const translated = localized.map(row => row[index]);
@@ -1053,6 +1262,10 @@ function applyLanguage() {
   $('footer').textContent = t('自动聚合公开 RSS，未经人工核实，领取条件以官方页面为准；绑卡、实名、自动续费等请自行判断，本站不代领、不收集个人信息。',
     'Public RSS feeds are aggregated automatically and have not been verified. Official offer terms apply. Check card linking, identity verification and auto-renewal requirements. This site does not claim offers for you or collect personal information.');
   $('.translation-note').textContent = t('译文仅供参考，金额和领取条件请核对原文。', 'Machine translations may contain errors. Check the original amounts and terms.');
+  $('#saved span').textContent = t('我的收藏', 'Saved');
+  $('#export').textContent = t('导出收藏', 'Export');
+  $('#import').textContent = t('导入收藏', 'Import');
+  updateSavedTools();
   $('#latest').textContent = t('最新情报', 'Latest');
   $('#focus span').textContent = t('重点关注', 'Top picks');
   $('#focus-note').textContent = t('从近 7 天的情报中自动筛选，优先展示限时免费和低门槛优惠。有效期以活动页为准。',
@@ -1076,44 +1289,52 @@ const priority = Object.keys(reasons);
 const getPicks = () => entries.filter(({card}) => card.dataset.reason)
   .sort((a,b) => priority.indexOf(a.card.dataset.reason) - priority.indexOf(b.card.dataset.reason));
 let picks = getPicks();
-function switchFeed(next) {
-  if (focused === next) return;
-  focused = next;
-  $('#latest').setAttribute('aria-pressed', !focused);
-  $('#focus').setAttribute('aria-pressed', focused);
-  $('#focus-note').hidden = !focused;
-  // 复用卡片节点，保留摘要展开、原文对照和键盘操作。
-  const ordered = focused ? picks : entries;
-  $('#list').replaceChildren(...ordered.map(entry => entry.card));
-  for (const {card} of picks) card.querySelector('.reason').hidden = !focused;
+const currentEntries = () => feed === 'saved' ? savedEntries : feed === 'focus' ? picks : entries;
+function showFeed() {
+  for (const button of document.querySelectorAll('.feed')) button.setAttribute('aria-pressed', button.id === feed);
+  $('#focus-note').hidden = feed !== 'focus';
+  $('#saved-tools').hidden = feed !== 'saved';
+  for (const entry of savedEntries) if (entry.summary) observer.unobserve(entry.summary);
+  savedEntries = feed === 'saved'
+    ? [...saved.values()].sort((a,b) => b.savedAt - a.savedAt).map(savedCard) : [];
+  $('#list').replaceChildren(...currentEntries().map(entry => entry.card));
+  for (const {card} of picks) card.querySelector('.reason').hidden = feed !== 'focus';
   filter();
   requestAnimationFrame(measureVisible);
 }
-$('#latest').onclick = () => switchFeed(false);
-$('#focus').onclick = () => switchFeed(true);
+function switchFeed(next) {
+  if (feed === next) return;
+  feed = next;
+  showFeed();
+}
+for (const button of document.querySelectorAll('.feed')) button.onclick = () => switchFeed(button.id);
 function filter() {
   const query = search.value.trim().toLowerCase();
   // 默认列表省去已展示的头条，搜索、分类或重点列表仍能命中这条情报。
-  if (!focused && headline) {
+  if (feed === 'latest' && headline) {
     const first = entries[0].card;
     if (!category && !query) first.remove();
     else if (!first.isConnected) $('#list').prepend(first);
   }
   let count = 0;
-  for (const {card, text} of (focused ? picks : entries)) {
+  for (const {card, text} of currentEntries()) {
     const match = (!category || category === card.dataset.cat) && text.includes(query);
     card.hidden = !match;
     if (match) count++;
   }
-  $('#count').textContent = category || query || focused ? count + t(' 条', count === 1 ? ' result' : ' results') : '';
+  $('#count').textContent = category || query || feed !== 'latest' ? count + t(' 条', count === 1 ? ' result' : ' results') : '';
   if (!count) {
+    const focused = feed === 'focus';
     const noPicks = focused && !picks.length;
-    $('.empty p').textContent = !entries.length ? t('暂时没有情报，请稍后再来', 'No deals yet. Please check back later.')
+    const noSaved = feed === 'saved' && !saved.size;
+    $('.empty p').textContent = noSaved ? t('还没有收藏。点卡片上的「收藏」，以后就能在这里找到。', 'Tap Save on a deal to find it here later.')
+      : feed === 'saved' ? t('没有符合当前筛选条件的收藏', 'No saved deals match your filters.')
+      : !entries.length ? t('暂时没有情报，请稍后再来', 'No deals yet. Please check back later.')
       : noPicks ? t('近 7 天暂无重点情报', 'No top picks in the past 7 days.')
       : focused ? t('没有符合当前筛选条件的重点情报', 'No top picks match your filters.')
       : t('没有匹配的情报，换个关键词或分类试试', 'No matches. Try another keyword or category.');
-    $('#reset').textContent = noPicks ? t('查看最新情报', 'Show latest') : t('清除筛选', 'Clear filters');
-    $('#reset').hidden = !entries.length;
+    $('#reset').textContent = noPicks || noSaved ? t('查看最新情报', 'Show latest') : t('清除筛选', 'Clear filters');
+    $('#reset').hidden = !entries.length && (!saved.size || feed !== 'saved');
   }
   $('#clear').hidden = !search.value;
   $('kbd').hidden = !!search.value;
@@ -1134,7 +1355,7 @@ $('#clear').onclick = () => {
   filter();
 };
 $('#reset').onclick = () => {
-  if (focused && !picks.length) switchFeed(false);
+  if ((feed === 'focus' && !picks.length) || (feed === 'saved' && !saved.size)) switchFeed('latest');
   search.value = '';
   select(chips[0]);
   window.scrollTo(0, 0);
@@ -1170,32 +1391,43 @@ function bindCards() {
   const lead = $('.lead');
   lead.querySelector('article')?.remove();
   lead.hidden = !headline;
-  if (headline) lead.prepend(headline.card);
-  allCards().forEach(entry => {
-    entry.card.querySelector('.original').onclick = () => {
-      entry.showOriginal = !entry.showOriginal;
-      renderEntry(entry);
-      if (entry.summary) measure(entry.summary);
-    };
-    const p = entry.summary;
-    if (!p) return;
-    observer.observe(p);
-    const button = p.parentElement.querySelector('.more');
-    button.onclick = () => {
-      const expanded = p.classList.toggle('open');
-      button.setAttribute('aria-expanded', expanded);
-      button.querySelector('span').textContent = expanded ? t('收起摘要', 'Less') : t('展开摘要', 'More');
-    };
-  });
+  if (headline) {
+    lead.prepend(headline.card);
+    const ribbon = headline.card.querySelector('.ribbon');
+    if (ribbon) ribbon.onclick = () => headline.button.click();
+  }
+  allCards().forEach(bindCard);
+}
+function bindCard(entry) {
+  entry.card.querySelector('.original').onclick = () => {
+    entry.showOriginal = !entry.showOriginal;
+    renderEntry(entry);
+    if (entry.summary) measure(entry.summary);
+  };
+  const p = entry.summary;
+  if (!p) return;
+  observer.observe(p);
+  const button = p.parentElement.querySelector('.more');
+  button.onclick = () => {
+    const expanded = p.classList.toggle('open');
+    button.setAttribute('aria-expanded', expanded);
+    button.querySelector('span').textContent = expanded ? t('收起摘要', 'Less') : t('展开摘要', 'More');
+  };
 }
 bindCards();
 const refreshButton = $('#refresh');
 const refreshStatus = $('#refresh-status');
 let messageTimer;
-function announce(message, temporary = true) {
+function announce(message, temporary = true, undo = null) {
   clearTimeout(messageTimer);
   refreshStatus.textContent = message;
-  if (temporary) messageTimer = setTimeout(() => { refreshStatus.textContent = ''; }, 4000);
+  if (undo) {
+    const button = document.createElement('button');
+    button.textContent = t('撤销', 'Undo');
+    button.onclick = undo;
+    refreshStatus.append(button);
+  }
+  if (temporary) messageTimer = setTimeout(() => { refreshStatus.textContent = ''; }, undo ? 8000 : 4000);
 }
 function installSnapshot(page) {
   // 只使用本站生成的情报节点和译文，不执行返回页面中的脚本。
@@ -1211,7 +1443,7 @@ function installSnapshot(page) {
     return;
   }
   const incoming = readEntries(page);
-  const linkOf = entry => entry?.card.querySelector('a')?.href;
+  const linkOf = entry => entry?.data.link;
   const previous = new Map(entries.map(entry => [linkOf(entry), entry]));
   function restoreReading(entry, old) {
     entry.showOriginal = old?.showOriginal || false;
@@ -1227,13 +1459,13 @@ function installSnapshot(page) {
     const old = link && previous.get(link);
     if (!old) added++;
     restoreReading(entry, old);
-    entry.card.querySelector('.reason').hidden = !focused || !entry.card.dataset.reason;
   }
   restoreReading(incoming.headline, linkOf(incoming.headline) === linkOf(headline) ? headline : null);
   observer.disconnect();
   ({entries, headline} = incoming);
   picks = getPicks();
-  $('#list').replaceChildren(...(focused ? picks : entries).map(entry => entry.card));
+  if (feed !== 'saved') $('#list').replaceChildren(...currentEntries().map(entry => entry.card));
+  for (const {card} of picks) card.querySelector('.reason').hidden = feed !== 'focus';
   $('.total b').textContent = total;
   $('.updated time').dateTime = time.dateTime;
   $('.updated time').textContent = time.textContent;

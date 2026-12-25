@@ -1,23 +1,23 @@
 {
- "generated_at": "2026-12-24T10:48:59.712105+00:00",
- "total": 398,
+ "generated_at": "2026-12-25T02:40:57.603071+00:00",
+ "total": 413,
  "counts": {
-  "AI会员": 10,
+  "优惠/兑换码": 145,
+  "域名/托管": 18,
   "正版软件": 1,
-  "域名/托管": 16,
-  "优惠/兑换码": 136,
-  "API/Token": 49,
+  "AI会员": 8,
+  "立减金/红包": 152,
+  "API/Token": 47,
   "服务器/云电脑": 3,
-  "立减金/红包": 146,
-  "免费游戏": 27,
-  "平台会员": 10
+  "平台会员": 11,
+  "免费游戏": 28
  },
  "sources": [
   {
    "source": "省省吧·全部优惠",
    "url": "https://sheng.playai.ren/feed.xml",
    "status": 200,
-   "fetched": 966,
+   "fetched": 972,
    "kept": 250,
    "error": null
   },
@@ -25,8 +25,8 @@
    "source": "省省吧·AI大模型",
    "url": "https://sheng.playai.ren/feed/category/ai.xml",
    "status": 200,
-   "fetched": 16,
-   "kept": 16,
+   "fetched": 18,
+   "kept": 18,
    "error": null
   },
   {
@@ -34,14 +34,14 @@
    "url": "https://ytm.app/feed/",
    "status": 200,
    "fetched": 20,
-   "kept": 4,
+   "kept": 5,
    "error": null
   },
   {
    "source": "WorthIt 出海羊毛周刊",
    "url": "https://worthit.cv/feed.xml",
    "status": 200,
-   "fetched": 537,
+   "fetched": 577,
    "kept": 80,
    "error": null
   },
@@ -57,8 +57,8 @@
    "source": "LootScraper",
    "url": "https://feed.eikowagenknecht.com/lootscraper.xml",
    "status": 200,
-   "fetched": 30,
-   "kept": 30,
+   "fetched": 32,
+   "kept": 32,
    "error": null
   },
   {
@@ -74,7 +74,7 @@
    "url": "https://mokumokumoko.com/feed/",
    "status": 200,
    "fetched": 10,
-   "kept": 2,
+   "kept": 0,
    "error": null
   },
   {
@@ -90,178 +90,402 @@
    "url": "https://www.v2ex.com/feed/tab/all.xml",
    "status": 200,
    "fetched": 60,
-   "kept": 6,
+   "kept": 12,
    "error": null
   },
   {
    "source": "GitHub 搜索",
    "url": "https://api.github.com/search/repositories?q=%22free+api+credits%22+OR+%22free+credits%22+OR+%22free+tier%22+in:name,description&sort=updated&order=desc&per_page=30",
    "status": 200,
-   "fetched": 30,
+   "fetched": 26,
    "kept": 20,
    "error": null
   }
  ],
  "items": [
   {
-   "title": "krishbuilds01/skyglide",
-   "link": "https://github.com/krishbuilds01/skyglide",
-   "summary": "A free, hands-free alternative to OpenAI Skydive for Mac and Windows — talk, and it clicks, types and opens apps. Gemini Live, free tier.",
-   "date": "2026-12-24T10:47:35+00:00",
-   "source": "GitHub 搜索",
-   "category": "AI会员"
-  },
-  {
-   "title": "anthonyli/software-compare",
-   "link": "https://github.com/anthonyli/software-compare",
-   "summary": "Compare / 软件对比 — compare desktop software on price, free-tier limits, and features.",
-   "date": "2026-12-24T10:46:23+00:00",
-   "source": "GitHub 搜索",
-   "category": "正版软件"
-  },
-  {
-   "title": "zicula/cloudflare-status-page",
-   "link": "https://github.com/zicula/cloudflare-status-page",
-   "summary": "Static status page for Cloudflare Pages free tier — zero dependencies, uptime checker with GitHub Actions, MIT",
-   "date": "2026-12-24T10:45:56+00:00",
-   "source": "GitHub 搜索",
-   "category": "域名/托管"
-  },
-  {
-   "title": "mdirfanahmedrabbe-design/sokha",
-   "link": "https://github.com/mdirfanahmedrabbe-design/sokha",
-   "summary": "সখা (Sokha) — free hands-free voice assistant for Android (Bengali/English). Gemini free tier + offline commands. No subscription.",
-   "date": "2026-12-24T10:45:55+00:00",
-   "source": "GitHub 搜索",
-   "category": "AI会员"
-  },
-  {
-   "title": "deveshrajdevv-star/video-render-runner",
-   "link": "https://github.com/deveshrajdevv-star/video-render-runner",
-   "summary": "Private 100% free-tier parallel 4K60 video rendering runner",
-   "date": "2026-12-24T10:44:13+00:00",
+   "title": "khaledwalid164-dev/AI-Agent-Bridge",
+   "link": "https://github.com/khaledwalid164-dev/AI-Agent-Bridge",
+   "summary": "Zero-dependency, $0-hosted Multi-Agent Control Plane on Cloudflare Workers Free Tier + Durable Objects SQLite — Telegram, MCP, A2A v1.0 & local daemons",
+   "date": "2026-12-25T02:40:11+00:00",
    "source": "GitHub 搜索",
    "category": "优惠/兑换码"
-  },
-  {
-   "title": "pranaykushnaji/stock-advisor-ai",
-   "link": "https://github.com/pranaykushnaji/stock-advisor-ai",
-   "summary": "AI-powered stock analysis using Google Gemini (free tier)",
-   "date": "2026-12-24T10:40:38+00:00",
-   "source": "GitHub 搜索",
-   "category": "AI会员"
-  },
-  {
-   "title": "malikasad079/wild-pact",
-   "link": "https://github.com/malikasad079/wild-pact",
-   "summary": "Automated daily wildlife Shorts and weekly long vides on free tier",
-   "date": "2026-12-24T10:40:08+00:00",
-   "source": "GitHub 搜索",
-   "category": "优惠/兑换码"
-  },
-  {
-   "title": "icaruslayer2888/swarm-council",
-   "link": "https://github.com/icaruslayer2888/swarm-council",
-   "summary": "BYOK web app for collaborating free-tier AI models with curated MIT-licensed SKILL.md skills on Cloudflare Pages.",
-   "date": "2026-12-24T10:35:10+00:00",
-   "source": "GitHub 搜索",
-   "category": "域名/托管"
-  },
-  {
-   "title": "f-tiger/agi-site",
-   "link": "https://github.com/f-tiger/agi-site",
-   "summary": "AGI Scorecard Fleet — SiteReady AI (EU Battery DPP & BFSG), GetEcoBack DE Energy Calculators, SourceRadar 2026 US Tariff Margins, BaiPiaoJi Verified AI Free Tiers & MCP Servers",
-   "date": "2026-12-24T10:35:06+00:00",
-   "source": "GitHub 搜索",
-   "category": "优惠/兑换码"
-  },
-  {
-   "title": "Evirtual/lucky-foil",
-   "link": "https://github.com/Evirtual/lucky-foil",
-   "summary": "Lucky Foil 5: free-play scratch tickets PWA. Five tickets, exact odds. Free credits only, no real money.",
-   "date": "2026-12-24T10:31:23+00:00",
-   "source": "GitHub 搜索",
-   "category": "API/Token"
-  },
-  {
-   "title": "Evirtual/velvet-river",
-   "link": "https://github.com/Evirtual/velvet-river",
-   "summary": "Free-play No-Limit Texas Hold'em PWA against computer players. Free credits only, no real money.",
-   "date": "2026-12-24T10:31:18+00:00",
-   "source": "GitHub 搜索",
-   "category": "API/Token"
-  },
-  {
-   "title": "Evirtual/nightcap",
-   "link": "https://github.com/Evirtual/nightcap",
-   "summary": "Nightcap 21: free-play blackjack PWA. Free credits only, no real money.",
-   "date": "2026-12-24T10:31:14+00:00",
-   "source": "GitHub 搜索",
-   "category": "API/Token"
-  },
-  {
-   "title": "mdsaimon0114/portfolio-cms",
-   "link": "https://github.com/mdsaimon0114/portfolio-cms",
-   "summary": "Open-source developer portfolio & white-label CMS dashboard powered by React, TypeScript, Tailwind CSS, and Firebase (free tier ready)",
-   "date": "2026-12-24T10:19:24+00:00",
-   "source": "GitHub 搜索",
-   "category": "优惠/兑换码"
-  },
-  {
-   "title": "dreamweiver/docchat",
-   "link": "https://github.com/dreamweiver/docchat",
-   "summary": "DocChat — chat with your PDFs. RAG (retrieval-augmented generation) over PDFs with page citations. FastAPI + pgvector + Gemini, Next.js UI. Free-tier.",
-   "date": "2026-12-24T10:16:41+00:00",
-   "source": "GitHub 搜索",
-   "category": "API/Token"
-  },
-  {
-   "title": "maomyu/motion3d-mcp",
-   "link": "https://github.com/maomyu/motion3d-mcp",
-   "summary": "Official Motion3D (motion3d.dev) MCP Server (v2.4.0 · 16 tools · OAuth 2.1 & zero-key free tier) — ship 4K HTML-to-MP4 launch videos (309 skills + Video MCP) & 114 60fps Three.js/WebGPU/TSL 3D sites (423 assets, 53 free,",
-   "date": "2026-12-24T10:13:16+00:00",
-   "source": "GitHub 搜索",
-   "category": "服务器/云电脑"
-  },
-  {
-   "title": "ackervekenbm/wantlist",
-   "link": "https://github.com/ackervekenbm/wantlist",
-   "summary": "vague buying ideas -> researched picks. Belgium-focused deferred shopping researcher, free-tier Gemini, €0.",
-   "date": "2026-12-24T10:11:34+00:00",
-   "source": "GitHub 搜索",
-   "category": "AI会员"
-  },
-  {
-   "title": "AntonC9018/aws-workspaces",
-   "link": "https://github.com/AntonC9018/aws-workspaces",
-   "summary": "Offload builds and agent jobs to AWS while using free credits, with Coder and bounded shutdown leases.",
-   "date": "2026-12-24T10:10:14+00:00",
-   "source": "GitHub 搜索",
-   "category": "API/Token"
   },
   {
    "title": "jpesonen81/alt",
    "link": "https://github.com/jpesonen81/alt",
    "summary": "An experiment in wiring a practice app across different cloud providers on free tiers. The diary is only a sparring project and could be a todo list, IRC bot, or anything similar.",
-   "date": "2026-12-24T10:02:42+00:00",
+   "date": "2026-12-25T02:34:20+00:00",
    "source": "GitHub 搜索",
    "category": "优惠/兑换码"
   },
   {
-   "title": "asthakejriwal/manpower-keepalive",
-   "link": "https://github.com/asthakejriwal/manpower-keepalive",
-   "summary": "Keep-alive pinger for the CarDekho SEA Manpower dashboard (Render free tier)",
-   "date": "2026-12-24T09:47:42+00:00",
+   "title": "kumori-ai/sparebrains",
+   "link": "https://github.com/kumori-ai/sparebrains",
+   "summary": "sparebrAIns: idle free-tier LLM compute pointed at machine-verified math. Lean 4 kernel is the judge.",
+   "date": "2026-12-25T02:33:32+00:00",
    "source": "GitHub 搜索",
    "category": "优惠/兑换码"
   },
   {
-   "title": "m190/usefulapi-mcp",
-   "link": "https://github.com/m190/usefulapi-mcp",
-   "summary": "231 hosted remote MCP servers for SaaS tools (CRM, scheduling, payments, messaging and more). Connect from Claude, Cursor or VS Code. Free tier.",
-   "date": "2026-12-24T09:44:29+00:00",
+   "title": "[Dr.Buho Lab] 做了个专门实测 Mac App 的栏目，第一期从 20 款免费 Mac Cleaner 开始",
+   "link": "https://www.v2ex.com/t/1267483#reply0",
+   "summary": "之前在 V2EX 发过 BuhoNTFS 和 BuhoBarX 的公测贴，收到了不少 V 友的反馈和建议，先谢谢大家哈哈哈 🙏 这次来分享一个我们最近折腾的新东西，Dr.Buho Lab。 相信大家都有同感，现在开发一个 App 的门槛越来越低了，Mac 上各种有意思的小工具也越来越多了（每天都能在 B 站小红书上看到新奇的 Mac App, 哈哈） 最近我们逛 GitHub，感觉出现频率特别高的几类 Mac App，一个是灵动岛（Dy",
+   "date": "2026-12-25T02:31:48+00:00",
+   "source": "V2EX",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "zicula/cloudflare-status-page",
+   "link": "https://github.com/zicula/cloudflare-status-page",
+   "summary": "Static status page for Cloudflare Pages free tier — zero dependencies, uptime checker with GitHub Actions, MIT",
+   "date": "2026-12-25T02:31:40+00:00",
+   "source": "GitHub 搜索",
+   "category": "域名/托管"
+  },
+  {
+   "title": "Aanjney/cloudflare-image-gallery",
+   "link": "https://github.com/Aanjney/cloudflare-image-gallery",
+   "summary": "Lightweight image gallery built on Cloudflare’s stack, leveraging its generous free tier.",
+   "date": "2026-12-25T02:29:34+00:00",
+   "source": "GitHub 搜索",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "base-buzz/paystage",
+   "link": "https://github.com/base-buzz/paystage",
+   "summary": "Your agent's wallet should not sign because a server asked it to. Preflight, policy and spend limits for x402 payments on Base. Free tier — no signup.",
+   "date": "2026-12-25T02:29:32+00:00",
+   "source": "GitHub 搜索",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "anthonyli/software-compare",
+   "link": "https://github.com/anthonyli/software-compare",
+   "summary": "Compare / 软件对比 — compare desktop software on price, free-tier limits, and features.",
+   "date": "2026-12-25T02:27:50+00:00",
+   "source": "GitHub 搜索",
+   "category": "正版软件"
+  },
+  {
+   "title": "9HTTP 圣诞福利✅白嫖动态住宅代理",
+   "link": "https://www.v2ex.com/t/1267481#reply0",
+   "summary": "圣诞快乐！ 9HTTP 代理服务覆盖 195+ 国家/地区 ，拥有 90M+ 真实住宅 IP 。 ✅ 真实住宅与 ISP 代理 IP ，支持国家、州、城市及 ASN 级定位 ✅ 高匿代理 ，纯净度高，适配多地区公开数据访问 ✅ 动态住宅代理（7 折） ：轮换与粘性会话，按 GB 计费，$0.22/GB 起，支持 HTTP/SOCKS5 ✅ 长效静态 ISP（7 折） ：30 天固定 IP，支持城市级定位与并发会话，$2.50/IP 起 ",
+   "date": "2026-12-25T02:25:03+00:00",
+   "source": "V2EX",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "mdirfanahmedrabbe-design/sokha",
+   "link": "https://github.com/mdirfanahmedrabbe-design/sokha",
+   "summary": "সখা (Sokha) — free hands-free voice assistant for Android (Bengali/English). Gemini free tier + offline commands. No subscription.",
+   "date": "2026-12-25T02:24:36+00:00",
+   "source": "GitHub 搜索",
+   "category": "AI会员"
+  },
+  {
+   "title": "williamboyd1221-bit/phoenix-mail-engine",
+   "link": "https://github.com/williamboyd1221-bit/phoenix-mail-engine",
+   "summary": "Phoenix Mail Engine — staggered Gmail advertising scheduler. Sends one outreach email per company per cycle on a free-tier host, rotating through Phoenix ventures with unique bold/confident/provable content and recipient",
+   "date": "2026-12-25T02:19:40+00:00",
+   "source": "GitHub 搜索",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "碰一下分 9.9 红包",
+   "link": "https://www.v2ex.com/t/1267473#reply0",
+   "summary": "这周最后一次 9.9 元红包，今天没分过的点点，匹配成功你我各得 9.9 元。 https://ur.alipay.com/_4vMha8tekptstD7b35Ce59 d:/br9ukk744av 或複制此消息打开👉支付 ba`o👈搜索，直接领 9.9 元虹龅 V:/n HU7099 $858",
+   "date": "2026-12-25T02:06:21+00:00",
+   "source": "V2EX",
+   "category": "立减金/红包"
+  },
+  {
+   "title": "山东工行任务中心新任务立减金",
+   "link": "https://sheng.playai.ren/offers/offer-74876e485c03496fc9e4",
+   "summary": "工商银行；完成新任务有机会获得立减金，实测获得6.88元，并非必中。",
+   "date": "2026-12-25T02:02:06+00:00",
+   "source": "省省吧·全部优惠",
+   "category": "立减金/红包"
+  },
+  {
+   "title": "ChukarAI/Vibe_Radar",
+   "link": "https://github.com/ChukarAI/Vibe_Radar",
+   "summary": "Automated 3-hour discovery & live verification pipeline for free-tier LLM endpoints—feeds Vibe Router's daily-free catalog alongside public web, Telegram & X alerts.",
+   "date": "2026-12-25T01:53:10+00:00",
+   "source": "GitHub 搜索",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "syed-waleed-ahmed/LLM-as-Judge",
+   "link": "https://github.com/syed-waleed-ahmed/LLM-as-Judge",
+   "summary": "Open-source LLM-as-a-Judge evaluation platform: pairwise, pointwise, reference, ranking, RAG and agent evaluation with bias mitigation. Python library, CLI, REST API and Streamlit dashboard. Runs on free tiers or fully o",
+   "date": "2026-12-25T01:51:44+00:00",
    "source": "GitHub 搜索",
    "category": "API/Token"
+  },
+  {
+   "title": "iPhone 做了 22 台复古相机，支持实况照片，送 5 个优惠码",
+   "link": "https://www.v2ex.com/t/1267468#reply12",
+   "summary": "自己又比较喜欢胶片和老 CCD 的色调，于是折腾了个相机 App，叫 Aurel。 目前做了 22 款不同风格的相机，支持胶片实况照片、电影感视频、RAW 拍摄，也可以导入相册里的老照片重新调色。 免费版有 5 款相机可以一直用，无广告、无水印，不用登录，完整版也支持买断。 下载地址： App Store 给 V 友准备了 5 个优惠码，放在一楼，先到先得。 一个人慢慢折腾出来的作品，欢迎大家试试，有什么不好用的地方也欢迎直接吐槽。",
+   "date": "2026-12-25T01:47:18+00:00",
+   "source": "V2EX",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "ac88679/oracle-free-tracker",
+   "link": "https://github.com/ac88679/oracle-free-tracker",
+   "summary": "Oracle Cloud Free Tier 通过案例监控与分析看板（Cloudflare Workers/Pages + transitions.dev 免费动效模板）",
+   "date": "2026-12-25T01:33:11+00:00",
+   "source": "GitHub 搜索",
+   "category": "服务器/云电脑"
+  },
+  {
+   "title": "Saif658/LLMstats",
+   "link": "https://github.com/Saif658/LLMstats",
+   "summary": "Real-time benchmarking of free-tier models from OpenRouter, Groq & Mistral — automated every 3 hours via GitHub Actions, published to a live dashboard on GitHub Pages.",
+   "date": "2026-12-25T01:31:48+00:00",
+   "source": "GitHub 搜索",
+   "category": "API/Token"
+  },
+  {
+   "title": "Subb7/techpulse-wire",
+   "link": "https://github.com/Subb7/techpulse-wire",
+   "summary": "Automated ₹0 4-pillar tech blog (AI & Agents, Dev & Cloud, Cybersecurity, SaaS & Launches) powered by GitHub Actions, Blog + YouTube RSS, free-tier LLMs, and GitHub Pages.",
+   "date": "2026-12-25T01:29:25+00:00",
+   "source": "GitHub 搜索",
+   "category": "域名/托管"
+  },
+  {
+   "title": "duan-n2d/learning-os",
+   "link": "https://github.com/duan-n2d/learning-os",
+   "summary": "Personal study desk: FSRS flashcards, learning paths, 25-minute focus sessions, timed mock exams and free-tier AI. Cloudflare Workers + D1.",
+   "date": "2026-12-25T01:24:00+00:00",
+   "source": "GitHub 搜索",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "收京东 PLUS 积分、家政，京东会员都有的~",
+   "link": "https://www.v2ex.com/t/1267457#reply2",
+   "summary": "vx:NzgxMTE1MTAx(base64)",
+   "date": "2026-12-25T01:21:47+00:00",
+   "source": "V2EX",
+   "category": "平台会员"
+  },
+  {
+   "title": "rociiu/talorys",
+   "link": "https://github.com/rociiu/talorys",
+   "summary": "Your personal AI agent in your own Cloudflare account. Chat, memory, tasks, notes and scheduled reminders, deployed with one command: npx create-talorys@latest. Free-tier friendly, single-user, no telemetry.",
+   "date": "2026-12-25T01:17:53+00:00",
+   "source": "GitHub 搜索",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "FayZ676/custom-news",
+   "link": "https://github.com/FayZ676/custom-news",
+   "summary": "OpenFeed — describe your interests in plain language and get a news feed rebuilt around them daily. Next.js and Supabase, self-hostable on free tiers.",
+   "date": "2026-12-25T01:12:24+00:00",
+   "source": "GitHub 搜索",
+   "category": "域名/托管"
+  },
+  {
+   "title": "Spirittocrack/wtwggj",
+   "link": "https://github.com/Spirittocrack/wtwggj",
+   "summary": "Production-grade, safety-first Charles Schwab MCP server self-hosted on Cloudflare Workers (100% Free Tier). Real-time quotes, options Greeks, zero-trust OAuth 2.1, and anti-hallucination guardrails. · 📡 https://194-242-",
+   "date": "2026-12-25T01:11:50+00:00",
+   "source": "GitHub 搜索",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "ritesh8303/dataforge",
+   "link": "https://github.com/ritesh8303/dataforge",
+   "summary": "Live EU early-career data/AI job lakehouse — medallion on AWS, hybrid Match API, ~15k jobs, Free Tier. Thesis portfolio (UE Applied Sciences).",
+   "date": "2026-12-25T01:10:32+00:00",
+   "source": "GitHub 搜索",
+   "category": "API/Token"
+  },
+  {
+   "title": "landengraves-web/neon-blender-bridge",
+   "link": "https://github.com/landengraves-web/neon-blender-bridge",
+   "summary": "Open-source, free-tier remote Blender control with an MCP server, Cloudflare Workers queue/dashboard, and GitHub Actions headless processing.",
+   "date": "2026-12-25T01:03:47+00:00",
+   "source": "GitHub 搜索",
+   "category": "域名/托管"
+  },
+  {
+   "title": "华夏借记卡年终狂欢",
+   "link": "https://sheng.playai.ren/offers/offer-873186e1e33502961897",
+   "summary": "华夏银行；1月至11月累计登录手机银行满4个月，可抽微信立减金或京东e卡，最高1000元京东e卡。",
+   "date": "2026-12-25T01:01:27+00:00",
+   "source": "省省吧·全部优惠",
+   "category": "立减金/红包"
+  },
+  {
+   "title": "中国银行信用卡冰雪季支付满减活动",
+   "link": "https://sheng.playai.ren/offers/offer-58bb055b3848cc88d36e",
+   "summary": "中国银行；指定冰雪商户单笔实付满100元，有机会随机立减5至20元。；八大指定雪场单笔实付满600元，有机会随机立减30至120元。",
+   "date": "2026-12-25T01:01:07+00:00",
+   "source": "省省吧·全部优惠",
+   "category": "立减金/红包"
+  },
+  {
+   "title": "第一次订阅 Claude，根本用不完",
+   "link": "https://www.v2ex.com/t/1267442#reply24",
+   "summary": "上周，在使用了一周 free 的 sonnet 5.5 后，下定决心用礼品卡订阅的 pro。 接下来一周爽蹬 opus 模型，你能想象公司用第三方中转，1 亿 token 就要 20 美金，而 pro 订阅一周能用 4，5 亿。而且刚好赶上送的两倍额度。claude 模型对老美来说还是便宜（17 美金）了，国产模型要加油了！！！ 用 opus5.6 做了几个游戏和视频： merryshelf 有一个鲸鱼巴士的，完全是模型自由发挥的。圣诞",
+   "date": "2026-12-25T00:54:57+00:00",
+   "source": "V2EX",
+   "category": "API/Token"
+  },
+  {
+   "title": "一个新兴论坛社区，给独立开发者免费建产品页和专属讨论区，谷歌收录快",
+   "link": "https://www.v2ex.com/t/1267440#reply10",
+   "summary": "最近在做的一个偏开发者和工具向的中文社区 devs.you，冷启动跌跌撞撞跑了一周，目前慢慢有几位独立开发者和官方团队入驻进来了。 这站目前只干两件具体的事： 按产品聚合中文更新日志和踩坑讨论：比如 Claude Code、Google Antigravity、Cursor、飞牛 fnOS，还有最近很火的抖音小站 CLI（昨天刚请到字节那边做小站的研发过来答疑和发了一波内测码），省得每次工具发新版都要翻半天英文 Release Note",
+   "date": "2026-12-25T00:49:23+00:00",
+   "source": "V2EX",
+   "category": "AI会员"
+  },
+  {
+   "title": "【AI 工具】2026年12月25日｜Vercel 首月10美元含Pro礼包、OpenRouter TTS语音限免",
+   "link": "https://ytm.app/ai-digest-2026-12-25/",
+   "summary": "【AI 工具】2026年12月25日｜Vercel 首月10美元含Pro礼包、OpenRouter TTS语音 […]",
+   "date": "2026-12-24T23:25:23+00:00",
+   "source": "云天明出海",
+   "category": "API/Token"
+  },
+  {
+   "title": "OpenCode 客户端限时免费使用 Hy4.1 flash",
+   "link": "https://sheng.playai.ren/offers/offer-30c6d28c3384db92b9db",
+   "summary": "OpenCode；在 OpenCode 客户端内免费调用腾讯混元 Hy4.1 flash，支持 1M 上下文和 65K 输出。",
+   "date": "2026-12-24T23:00:51+00:00",
+   "source": "省省吧·全部优惠",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "锦江荟年终积分狂欢兑",
+   "link": "https://sheng.playai.ren/offers/offer-12370c1d42ba2237281f",
+   "summary": "锦江荟；北京环球影城门票积分兑换享5折。",
+   "date": "2026-12-24T17:03:57+00:00",
+   "source": "省省吧·全部优惠",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "锦江荟领券中心优惠券",
+   "link": "https://sheng.playai.ren/offers/offer-d0d05c1a94f7f93bf6bc",
+   "summary": "锦江荟；金卡或白金卡会员每月可一键领取酒店券：满200元减20元、满200元减18元、满100元减15元各一张。；领取10元优选酒店券，酒店消费满100元可用。；领取15元优选酒店券，酒店消费满200元可用。；领取锦食惠25元优惠券，满169元可用。；领取锦食惠50元优惠券，满299元可用。；领取20元旅游无门槛抵用券。；领取50元签证产品无门槛抵用券。；领取旅游抵用券，满5000元减500元。",
+   "date": "2026-12-24T17:03:57+00:00",
+   "source": "省省吧·全部优惠",
+   "category": "立减金/红包"
+  },
+  {
+   "title": "更多银联境外用卡优惠",
+   "link": "https://sheng.playai.ren/offers/offer-7337e3fd66d25c2655a2",
+   "summary": "中国银联；cdf澳门上葡京线上单笔消费满8,888澳门元立减308澳门元。；韩国全境线下二维码商户二维码支付立减10%，单笔最高减10元。；六福珠宝线下单笔消费净额每满10,000港币或澳门元，立减1,200港币或澳门元。；皇玥线下单笔消费净额满300港币立减50港币。；威高Veeko/Wanko港澳门店使用银联卡消费折实价满2,000港币或澳门元，享8折优惠。；卡莱美MORIMOR港澳门店使用银联卡单笔消费净额满1,000港币或澳门元",
+   "date": "2026-12-24T17:03:35+00:00",
+   "source": "省省吧·全部优惠",
+   "category": "立减金/红包"
+  },
+  {
+   "title": "银联锦绣粤港澳主题卡境外消费返现",
+   "link": "https://sheng.playai.ren/offers/offer-a199361dccfc386a9f7c",
+   "summary": "中国银联；在中国香港、中国澳门地区单笔实付满1元人民币，享实付金额1%返现，每卡每自然月至高返1000元人民币。",
+   "date": "2026-12-24T17:03:35+00:00",
+   "source": "省省吧·全部优惠",
+   "category": "立减金/红包"
+  },
+  {
+   "title": "邮储信用卡「周六5折」品牌福利",
+   "link": "https://sheng.playai.ren/offers/offer-c112f8112589f49db6d3",
+   "summary": "邮储银行；周五至周日有机会享OUTLETS满1000元减66元。；报名后第1次单笔消费满16元，有机会领取2.06元微信立减金。；报名后第2至10次单笔消费满16元，每笔有机会领取0.26元支付宝红包。",
+   "date": "2026-12-24T17:03:15+00:00",
+   "source": "省省吧·全部优惠",
+   "category": "立减金/红包"
+  },
+  {
+   "title": "邮储银行信用卡奥特莱斯优惠",
+   "link": "https://sheng.playai.ren/offers/offer-cc5466a4267490a591fb",
+   "summary": "邮储银行；消费满1.01元立减1元。；消费满1000元立减10元。；消费满1000元立减66元。",
+   "date": "2026-12-24T17:03:15+00:00",
+   "source": "省省吧·全部优惠",
+   "category": "立减金/红包"
+  },
+  {
+   "title": "WorkBuddy 客户端限时免费使用 Hy4.1 flash",
+   "link": "https://sheng.playai.ren/offers/offer-68d3fca3c66ec2c85138",
+   "summary": "WorkBuddy；在 WorkBuddy 客户端免费使用腾讯混元 Hy4.1 flash，支持 1M 上下文与电脑操作。",
+   "date": "2026-12-24T17:02:31+00:00",
+   "source": "省省吧·全部优惠",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "Sea of Stars: Sunset Edition Is Free on Epic Games Store for Christmas Eve (Worth $34.99)",
+   "link": "https://techno360.in/epic-games-mystery-game-december-24/",
+   "summary": "🎁 Epic’s Christmas Eve gift: a $34.99 game, yours to keep for one day only Sea of Stars: Sunset Edition is the Epic Games mystery game for December 24, the Christmas Eve drop in Epic’s Holiday Sale. Claim it before Decem",
+   "date": "2026-12-24T16:19:21+00:00",
+   "source": "Techno360",
+   "category": "免费游戏"
+  },
+  {
+   "title": "Epic Games (Game, iOS) - Calico",
+   "link": "https://store.epicgames.com/en-US/p/calico-ios-868e00",
+   "summary": "",
+   "date": "2026-12-24T16:15:14.872000+00:00",
+   "source": "LootScraper",
+   "category": "免费游戏"
+  },
+  {
+   "title": "Calico (Mobile) Giveaway",
+   "link": "https://www.gamerpower.com/calico-mobile-giveaway",
+   "summary": "Calico is a cozy day-in-the-life sim about rebuilding a cat café.",
+   "date": "2026-12-24T16:13:22+00:00",
+   "source": "GamerPower",
+   "category": "免费游戏"
+  },
+  {
+   "title": "Sea of Stars: Sunset Edition (Epic Games) Giveaway",
+   "link": "https://www.gamerpower.com/sea-of-stars-sunset-edition-epic-games-giveaway",
+   "summary": "Sea of Stars: Sunset Edition brings you a turn-based RPG inspired by the classics, following two Children of the Solstice as they combine sun and moon magic against the Fleshmancer's creations.",
+   "date": "2026-12-24T16:06:26+00:00",
+   "source": "GamerPower",
+   "category": "免费游戏"
+  },
+  {
+   "title": "Epic Games (Game, Android) - Calico",
+   "link": "https://store.epicgames.com/en-US/p/calico-android-83faf9",
+   "summary": "",
+   "date": "2026-12-24T16:05:47.880000+00:00",
+   "source": "LootScraper",
+   "category": "免费游戏"
+  },
+  {
+   "title": "Epic Games (Game, PC) - Sea of Stars: Sunset Edition",
+   "link": "https://store.epicgames.com/en-US/p/sea-of-stars-sunset-edition-c9cf97",
+   "summary": "",
+   "date": "2026-12-24T16:05:04.147000+00:00",
+   "source": "LootScraper",
+   "category": "免费游戏"
+  },
+  {
+   "title": "腾讯视频云包场看剧领会员月卡",
+   "link": "https://sheng.playai.ren/offers/offer-4f20c09e8615621ba332",
+   "summary": "腾讯视频；在指定场次观看视频15分钟，可领取腾讯视频会员月卡。；21:30开始观看视频30分钟，可领取腾讯视频会员月卡。",
+   "date": "2026-12-24T14:00:52+00:00",
+   "source": "省省吧·全部优惠",
+   "category": "平台会员"
+  },
+  {
+   "title": "工行新年豆报名抽工银i豆",
+   "link": "https://sheng.playai.ren/offers/offer-24d6d7182738365ee1d8",
+   "summary": "工商银行；报名后于1月8日抽奖，最高可得20万工银i豆。",
+   "date": "2026-12-24T11:00:58+00:00",
+   "source": "省省吧·全部优惠",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "旺仔牛奶抢牛奶券",
+   "link": "https://sheng.playai.ren/offers/offer-c40608552e47e0bd5dc9",
+   "summary": "旺仔；抢领145ml旺仔牛奶券，凭核销码到指定门店兑换。",
+   "date": "2026-12-24T11:00:58+00:00",
+   "source": "省省吧·全部优惠",
+   "category": "优惠/兑换码"
   },
   {
    "title": "2027年线上消费积分累计活动",
@@ -288,20 +512,20 @@
    "category": "优惠/兑换码"
   },
   {
+   "title": "[推广] TokenLite：GPT 0.05x、国模 $0.02/次、Claude 满血不降智，新用户回帖送 ¥10",
+   "link": "https://www.v2ex.com/t/1267289#reply33",
+   "summary": "各位 V 友好，推广一下我最近肉身出海做的 TokenLite，AI API 中转，¥1 = $1 额度。 特色 GPT-PLUS 0.05x 超低优惠价，日常写代码够用 Claude 满血号池不降智：kiro 企业 0.42x / 纯血 1.2x / CCMAX 纯血 1.5x（仅 Claude Code） 国模聚合 $0.02/次，超低价随便跑 生图/生视频工作台：站内画布直接生成，图片 ¥0.05x/张起、视频 ¥0.03x/秒起",
+   "date": "2026-12-24T07:02:29+00:00",
+   "source": "V2EX",
+   "category": "API/Token"
+  },
+  {
    "title": "还是想不通中国企业为什么要开源大模型？",
-   "link": "https://www.v2ex.com/t/1267256#reply69",
+   "link": "https://www.v2ex.com/t/1267256#reply108",
    "summary": "现在大模型的能力非常强，还随便破甲，为什么中国企业都还是在开源大模型(免费部署) 我自己想的原因： 1：打击美国 OA 公司，不让他们获得超额利润 2：让更多人知道并使用大模型，增加潜在用户 3：真的认为每个人应该拥有自己的 AI 1.打击美国，但是让加敌对的日本印度免费使用大模型值吗？ 2.免费让所有人使用，但没有顾忌有人使用大模型作恶，像潘多拉魔盒 3.DS 是这么说的，但是他又把 AI 比作核弹，让每个人都拥有核弹？ 求解",
    "date": "2026-12-24T05:39:48+00:00",
    "source": "V2EX",
    "category": "AI会员"
-  },
-  {
-   "title": "你们用 AI 写的项目有多少烂尾了？",
-   "link": "https://www.v2ex.com/t/1267248#reply25",
-   "summary": "最近发现自己浪费了好多 token，很多项目写着写着发现自己好像又不需要了，就扔那了。 之前自己搞了个 coding agent 管理工具，叫 Vanto，主要是想在一个地方管理自己几台机器上跑的 agent，自己用了一段时间，后来又重写了一版，刚看了下光第二版就有 254 个 commit，现在也不用了。 还有一个是准备给儿子学信息学奥赛用的 Online Judge，打算用 Go 重写一遍 QDUOJ，再加上选择题、判断题和组卷考试",
-   "date": "2026-12-24T05:12:04+00:00",
-   "source": "V2EX",
-   "category": "API/Token"
   },
   {
    "title": "支付宝碰一下支付免单及立减活动",
@@ -328,25 +552,9 @@
    "category": "免费游戏"
   },
   {
-   "title": "会员要到期了收个京东 plus 会员",
-   "link": "https://www.v2ex.com/t/1267204#reply12",
-   "summary": "需要有积分的哈，最好是兑换码的形式。价格的话 55 这样不确定合理不？觉得不合适可以谈的。联系个人页的 TG 或者 WeChat：RmVsaXhGbG93TGFi（base64）",
-   "date": "2026-12-24T03:20:59+00:00",
-   "source": "V2EX",
-   "category": "平台会员"
-  },
-  {
    "title": "中国银行京东、沃尔玛、话费、旅行及国补分期优惠",
    "link": "https://sheng.playai.ren/offers/offer-235bf8cf5338cd686b2a",
    "summary": "中国银行；京东APP消费满50元立减1至5元，限1次。；京东APP消费满300元立减1至30元，限1次。；京东APP消费满1000元立减8至50元，限1次。",
-   "date": "2026-12-24T02:01:12+00:00",
-   "source": "省省吧·全部优惠",
-   "category": "立减金/红包"
-  },
-  {
-   "title": "工商银行浙江版借记卡支付宝红包",
-   "link": "https://sheng.playai.ren/offers/offer-26400893c0437f74591c",
-   "summary": "工商银行；工商银行借记卡浙江版活动可得支付宝红包。",
    "date": "2026-12-24T02:01:12+00:00",
    "source": "省省吧·全部优惠",
    "category": "立减金/红包"
@@ -414,14 +622,6 @@
    "date": "2026-12-23T16:30:00+00:00",
    "source": "Techno360",
    "category": "优惠/兑换码"
-  },
-  {
-   "title": "Epic Games (Game, PC) - Fortune Seller",
-   "link": "https://store.epicgames.com/en-US/p/fortune-seller-218103",
-   "summary": "",
-   "date": "2026-12-23T16:05:03.294000+00:00",
-   "source": "LootScraper",
-   "category": "免费游戏"
   },
   {
    "title": "Fortune Seller (Epic Games) Giveaway",
@@ -520,14 +720,6 @@
    "category": "立减金/红包"
   },
   {
-   "title": "A6API：每天可领 1000 万 token，万家商家比价，留言 ID 再加 1000 万",
-   "link": "https://www.v2ex.com/t/1266936#reply375",
-   "summary": "开门见山：这是我自己做的站，推广帖，不感兴趣直接划走就行。 这次主要更新免费额度：注册后每天可以在站内领取 1000 万 token 先试用。在本帖留言你的 A6API 用户编号，我核对后会再加 1000 万。同一账号只加一次，批量处理，不是实时到账。 网站： https://a6api.ai A6API 是什么？ 它不是一家普通的中转站，而是一个 API 市场：上万家商家在上面挂牌卖同样的模型，价格、速度、成功率都摆在广场上，你自己比",
-   "date": "2026-12-23T05:42:51+00:00",
-   "source": "V2EX",
-   "category": "API/Token"
-  },
-  {
    "title": "阿里巴巴88VIP领7元红包",
    "link": "https://sheng.playai.ren/offers/offer-68c1795fceb2b2aab194",
    "summary": "阿里巴巴；淘宝88VIP免费领取月卡后，可领取2元和5元无门槛红包，购物时抵扣。",
@@ -550,30 +742,6 @@
    "date": "2026-12-23T04:59:48+00:00",
    "source": "Techno360",
    "category": "免费游戏"
-  },
-  {
-   "title": "AIの無料キャンペーンまとめ【2026〜2027年末年始】｜ChatGPT・Claude・Geminiの期限",
-   "link": "https://mokumokumoko.com/ai-muryo-campaign/",
-   "summary": "年末年始は、AIの各社が期間限定の特典を出しています。ただ、期限が12月25日・31日・1月3日・4日と、ばらばらです。 いちばん早い期限は、Claudeのリセットの12月25日（金）16時59分です。大学生なら、12月 […]",
-   "date": "2026-12-23T04:45:40+00:00",
-   "source": "もくもくもこブログ",
-   "category": "AI会员"
-  },
-  {
-   "title": "Winxvideo AI 3.3 Free License: Official 1-Year Giveaway (December 2026)",
-   "link": "https://techno360.in/winxvideo-ai-free-for-1-year/",
-   "summary": "🎁 Official developer giveaway · Updated December 23, 2026 Sharpen, upscale, convert and record video with one free Windows toolkit Digiarty is giving away 1-year licenses for Winxvideo AI V3.3. Enter your email, copy the",
-   "date": "2026-12-23T04:05:17+00:00",
-   "source": "Techno360",
-   "category": "免费游戏"
-  },
-  {
-   "title": "Museのイベント「Meet your Muse」｜六本木ヒルズで12月27日まで、無料でもらえるものと準備",
-   "link": "https://mokumokumoko.com/meet-your-muse-roppongi/",
-   "summary": "MetaのAIエージェント「Muse（ミューズ）」の、日本で初めてのポップアップイベント「Meet your Muse」が、六本木ヒルズアリーナで開かれます。2026年12月23日（水）13時30分から27日（日）までの […]",
-   "date": "2026-12-23T03:32:17+00:00",
-   "source": "もくもくもこブログ",
-   "category": "优惠/兑换码"
   },
   {
    "title": "支付宝银行卡天天抽奖",
@@ -632,6 +800,14 @@
    "category": "免费游戏"
   },
   {
+   "title": "[XLLM 福利] 新人免费领 ￥6，国模自部署无限制无道德无审查模型!",
+   "link": "https://www.v2ex.com/t/1266774#reply111",
+   "summary": "各位 V 友好，这次给新老用户都安排了一点体验额度 🆕 新人免费领 ￥6 活动期间注册 XLLM，在本帖回复你的站内用户名/uid，核对后发放 ￥6 API 体验额度 每人限领一次，不需要充值，也不用加 QQ 可以先用 deepseek、Glm 的无审查模型跑一笔小任务，查看实际破甲效果 所有模型都是自部署模型,移除了审查和拒绝变量 🧓 老用户反馈再领 ￥6 12 月 24 日前已经注册并使用过 XLLM 的老用户，可以分享一次真实体验",
+   "date": "2026-12-22T13:39:17+00:00",
+   "source": "V2EX",
+   "category": "API/Token"
+  },
+  {
    "title": "中国电信口令兑换随机话费",
    "link": "https://sheng.playai.ren/offers/offer-629b4fbcf14c25b2380f",
    "summary": "中国电信；输入口令领取随机话费，金额为0.88至100元。",
@@ -670,6 +846,14 @@
    "date": "2026-12-22T10:00:52+00:00",
    "source": "省省吧·全部优惠",
    "category": "优惠/兑换码"
+  },
+  {
+   "title": "[KeyVia 满血中转站] 最新 Claude Opus5.6、Sonnet5.6、GPT 6.3 Astra 限时赠送活动",
+   "link": "https://www.v2ex.com/t/1266713#reply34",
+   "summary": "站点： https://keyvia.cc 在本贴评论留 KeyVia 站内的 ID，即可获赠价值 10 美元的$1 套餐兑换码，可用于全站满血模型，全站模型相对官方价低至 0.08x。 🎁 另有限时充值优惠：单笔充值满 $20 送 5%，满 $100 送 10%，满 $200 送 15% …… 容量有限，先到先得，欢迎注册体验。",
+   "date": "2026-12-22T09:16:52+00:00",
+   "source": "V2EX",
+   "category": "AI会员"
   },
   {
    "title": "Keenable 实测：每月 10 万次免费够不够替代 Tavily 与 Exa，objective 后官方首位 90%–93%，中文与新闻仍是短板",
@@ -734,6 +918,14 @@
    "date": "2026-12-22T03:13:01+00:00",
    "source": "GamerPower",
    "category": "免费游戏"
+  },
+  {
+   "title": "去年送马币，今年送羊币！｜老倔驴大 A 开户巨靠谱赞助播出",
+   "link": "https://www.v2ex.com/t/1266485#reply180",
+   "summary": "去年马币上了 500 楼，今年羊币继续～～ 🎁 回帖参与，每 100 楼抽 10 枚，上限 30 枚，30 日 12 点开奖！ 老倔驴选择多还靠谱，聚合几十家券商优惠，已帮助千人降低费率。 YH 头部券商 ETF 万 0.5 免五，聪明钱和新手都合适 低门槛双免有 2 家可选，低两融、量化都有合适的 🎈了解更多点这里： laojuelv.com 友情提示：不因奖品而涉足股市，得不偿失！",
+   "date": "2026-12-22T00:24:35+00:00",
+   "source": "V2EX",
+   "category": "优惠/兑换码"
   },
   {
    "title": "腾讯云 TokenHub 每语言模型 100 万 Tokens / 1 年 · 出海羊毛周刊",
@@ -1424,14 +1616,6 @@
    "category": "服务器/云电脑"
   },
   {
-   "title": "Gear 浏览器 - 支持 Web Extension 扩展和 UserScript 油猴脚本 ｜七周年，史诗级赠送 1,000 枚兑换码！",
-   "link": "https://www.v2ex.com/t/1266336#reply7",
-   "summary": "Gear 是一款为极客打造的浏览器，同时完整支持 Web Extension 扩展和 UserScript 油猴脚本，支持自适应深色模式、内容过滤、隐私保护、画中画播放、智能翻译等功能，还独家提供了一系列开发者工具，可以在设备上审查元素、调试和编写代码。 我们的产品已经诞生 7 年了，目前基本上依然保持每周更新，一年发布了差不多 70 个版本，远超大多数同类产品。及时适配各种 iOS 新特性，并不断改进和优化。 在产品发布的初期，非常感",
-   "date": "2026-12-21T07:40:01+00:00",
-   "source": "V2EX",
-   "category": "优惠/兑换码"
-  },
-  {
    "title": "建行美团联合会员支付券优惠",
    "link": "https://sheng.playai.ren/offers/offer-0d87fddef98bd8bfc992",
    "summary": "建设银行；搜索“美团联合会员”后自动弹出3至15元支付券。；每月可用0.01元购买6张各1元的支付券，券面额合计6元。",
@@ -1730,7 +1914,7 @@
   {
    "title": "美团直播间酒店套餐优惠",
    "link": "https://sheng.playai.ren/offers/offer-a525a7416c88065452c9",
-   "summary": "美团；12月17日15:00起，三亚、南京、厦门、崇礼的参与酒店套餐满2998元减400元。；北京环球影城两家酒店通兑套餐券后999元住1晚，含4人提前1小时入园。",
+   "summary": "美团；北京环球影城两家酒店通兑套餐券后999元住1晚，含4人提前1小时入园。",
    "date": "2026-12-18T19:02:50+00:00",
    "source": "省省吧·全部优惠",
    "category": "优惠/兑换码"
@@ -1816,34 +2000,10 @@
    "category": "立减金/红包"
   },
   {
-   "title": "PlateUp! (Epic Games) Giveaway",
-   "link": "https://www.gamerpower.com/plateup-epic-games-giveaway",
-   "summary": "PlateUp! is today's Epic holiday mystery game!",
-   "date": "2026-12-18T16:04:07+00:00",
-   "source": "GamerPower",
-   "category": "免费游戏"
-  },
-  {
-   "title": "Circle Empires (GOG) Giveaway",
-   "link": "https://www.gamerpower.com/circle-empires-gog-giveaway",
-   "summary": "Build an empire one circle at a time!",
-   "date": "2026-12-18T14:14:15+00:00",
-   "source": "GamerPower",
-   "category": "免费游戏"
-  },
-  {
    "title": "Apple App Store (Game, iOS) - Prism Duel: Monster Card Game",
    "link": "https://appraven.net/app/338912680",
    "summary": "",
    "date": "2026-12-18T12:00:19.449000+00:00",
-   "source": "LootScraper",
-   "category": "优惠/兑换码"
-  },
-  {
-   "title": "Apple App Store (Game, iOS) - The Wars: defence nation through the ages of time",
-   "link": "https://appraven.net/app/8980226",
-   "summary": "",
-   "date": "2026-12-18T12:00:19.448000+00:00",
    "source": "LootScraper",
    "category": "优惠/兑换码"
   },
@@ -1870,14 +2030,6 @@
    "date": "2026-12-18T04:01:13+00:00",
    "source": "省省吧·全部优惠",
    "category": "优惠/兑换码"
-  },
-  {
-   "title": "浦发借记卡18财富日集卡抽支付宝红包",
-   "link": "https://sheng.playai.ren/offers/offer-41c2d6cedee1e1621372",
-   "summary": "浦发银行；完成任务集齐5张卡，可抽1元、5.18元或88元支付宝红包。",
-   "date": "2026-12-17T22:02:45+00:00",
-   "source": "省省吧·全部优惠",
-   "category": "立减金/红包"
   },
   {
    "title": "浦发借记卡上海交通卡充值满减",
@@ -1947,14 +2099,6 @@
    "title": "民生美国运通人民币信用卡境外消费返现",
    "link": "https://sheng.playai.ren/offers/offer-05d538edd7745de5f01d",
    "summary": "民生银行；单笔合格境外消费满1元人民币或等值外币，返现2%，每卡每月最高返300元。；单笔合格境外消费满1元人民币或等值外币，返现2%，每卡每月最高返1000元。",
-   "date": "2026-12-17T21:20:11+00:00",
-   "source": "省省吧·全部优惠",
-   "category": "立减金/红包"
-  },
-  {
-   "title": "民生银联信用卡境外消费达标返现",
-   "link": "https://sheng.playai.ren/offers/offer-ae5aad074397ec9fc8be",
-   "summary": "民生银行；报名后通过银联渠道境外线上或线下单笔消费满100元人民币，有机会返现6元，每人每月最高返180元。",
    "date": "2026-12-17T21:20:11+00:00",
    "source": "省省吧·全部优惠",
    "category": "立减金/红包"
@@ -2261,6 +2405,14 @@
    "summary": "拼多多；部分账号连续签到14天必得9.9元，可直接提现到微信。",
    "date": "2026-12-13T03:01:08+00:00",
    "source": "省省吧·全部优惠",
+   "category": "优惠/兑换码"
+  },
+  {
+   "title": "Apple App Store (Game, iOS) - Underground: Bunker Survival",
+   "link": "https://appraven.net/app/306449241",
+   "summary": "",
+   "date": "2026-12-12T12:00:16.168000+00:00",
+   "source": "LootScraper",
    "category": "优惠/兑换码"
   },
   {
@@ -2702,14 +2854,6 @@
    "date": "2026-12-08T09:01:53+00:00",
    "source": "省省吧·全部优惠",
    "category": "立减金/红包"
-  },
-  {
-   "title": "[先锋内测送 $60 算力] PureIDE：告别 Claude Code 封号折腾，免注册免 API，浏览器秒开原生 macOS 云端 VS Code（求 V 友挑刺）",
-   "link": "https://www.v2ex.com/t/1263040#reply35",
-   "summary": "看到站里不少朋友还在为海外虚拟卡拒付、干净住宅 IP 难找、主力账号突然被封折腾。我们团队（PureIDE 云端研发基础设施团队）近期完成了双集群扩容，正式开启新一轮 先锋内测（限时批次滚动放号，最高免费领 $60 实测算力） ，诚邀重度用 AI 写代码的 V 友上机实测挑刺。 为什么做 PureIDE？核心解决 4 个痛点 Claude Code 告别封号困扰 ：无需自己折腾海外手机号、虚拟信用卡与脆弱代理链路，彻底摆脱「刚配好环境写",
-   "date": "2026-12-08T06:16:23+00:00",
-   "source": "V2EX",
-   "category": "API/Token"
   },
   {
    "title": "邮储银行信用卡支付宝扫码支付返优惠",
@@ -3261,30 +3405,6 @@
    "summary": "工商银行；1元购京东商城通用券包，列明的优惠含6元无门槛、满20元减2元和满20元减1元，合计9元。",
    "date": "2026-12-05T01:01:53+00:00",
    "source": "省省吧·全部优惠",
-   "category": "优惠/兑换码"
-  },
-  {
-   "title": "Steam (Loot, PC) - World of Warships - Starter Pack: Ishizuchi",
-   "link": "https://store.steampowered.com/app/844890",
-   "summary": "",
-   "date": "2026-12-03T18:30:23.111000+00:00",
-   "source": "LootScraper",
-   "category": "免费游戏"
-  },
-  {
-   "title": "Amazon Prime (Game, PC) - Bloodshed",
-   "link": "https://luna.amazon.com/claims/bloodshed-epic/dp/amzn1.pg.item.8082fced-7c83-4d27-a959-3e9cea09feed?g=s&ingress=amzn&ref_=SM_Bloodshed_S01_FGWP_CRWN",
-   "summary": "",
-   "date": "2026-12-03T18:00:51.558000+00:00",
-   "source": "LootScraper",
-   "category": "优惠/兑换码"
-  },
-  {
-   "title": "Amazon Prime (Game, PC) - Warhammer 40,000: Space Marine: Master Crafted Edition",
-   "link": "https://luna.amazon.com/claims/warhammer-40000-space-marine-master-crafted-edition-epic/dp/amzn1.pg.item.9b981c9b-719c-4b12-b52e-d7c47ceeabab?g=s&ingress=amzn&ref_=SM_Warhammer40000SpaceMarineMasterCraftedEdition_S01_FGWP_CRWN",
-   "summary": "",
-   "date": "2026-12-03T18:00:49.242000+00:00",
-   "source": "LootScraper",
    "category": "优惠/兑换码"
   }
  ]

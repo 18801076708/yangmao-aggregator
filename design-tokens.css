@@ -1,0 +1,63 @@
+/* Gummed Prattle — design tokens (source: DESIGN.md)
+   fetch.py reads this file and inlines it into site/index.html <style>,
+   so the deployed page stays a single self-contained file. */
+:root {
+  /* colour */
+  --canvas: #E8EFF4;
+  --ink: #16234A;
+  --secondary: #55618A;
+  --tomato: #E5432B;
+  --butter: #FFCB42;
+  --sky: #93C8F2;
+  --pink: #FFB3C6;
+  --tomato-lit: #EB5B44;
+  --butter-lit: #FFD15E;
+  --sky-lit: #9ECEF4;
+  --pink-lit: #FFBBCC;
+  --on-tomato: #FFFFFF;
+  --on-ink: #FFFFFF;
+  --grid: rgba(22, 35, 74, .10);          /* #16234A1A */
+  --paper-shadow: rgba(22, 35, 74, .22);  /* #16234A38 */
+  --strip-shadow: rgba(22, 35, 74, .20);  /* #16234A33 */
+  --glass: rgba(255, 255, 255, .55);
+  --glass-strong: rgba(255, 255, 255, .72);
+
+  /* type — system stacks only, no webfonts (offline / zero-cost) */
+  --font-rounded: "SF Pro Rounded", ui-rounded, "PingFang SC",
+    "Hiragino Maru Gothic ProN", "Microsoft YaHei", system-ui, sans-serif;
+  --font-ui: -apple-system, "SF Pro Text", "PingFang SC",
+    "Microsoft YaHei", system-ui, sans-serif;
+  --font-serif: "New York", ui-serif, "Songti SC", Georgia, serif;
+
+  --fs-quote-hero: 46px;
+  --fs-voice-1: 34px;
+  --fs-voice-2: 25px;
+  --fs-voice-3: 23px;
+  --fs-title: 28px;
+  --fs-section: 22px;
+  --fs-body: 17px;
+  --fs-subtitle: 16px;
+  --fs-attribution: 15px;
+  --fs-annotation: 14px;
+  --fs-axis: 13px;
+  --lh-quote: 1.19;
+  --lh-body: 1.31;
+
+  /* shape & spacing */
+  --radius-bubble: 14px;
+  --radius-tail: 2px;
+  --radius-pill: 9999px;
+  --margin: 20px;
+  --bubble-padding: 18px;
+  --bubble-padding-v: 15px;
+  --bubble-padding-hero: 24px;
+  --bubble-gap: 12px;
+  --corner-drift: 5px;
+  --tail: 22px;
+  --tail-hero: 34px;
+  --shadow-bubble: 0 1.5px 1.5px var(--paper-shadow);
+  --shadow-strip: 0 1px 1px var(--strip-shadow);
+
+  /* layout */
+  --content-max: 1180px;
+}

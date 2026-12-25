@@ -235,47 +235,147 @@ def render_html(data):
     buttons = "".join(
         f'<button class="chip" data-cat="{html.escape(c)}">{html.escape(c)}</button>'
         for c in cats)
+    # 统一 Token：读 design-tokens.css 内联进 <style>，保持单文件离线可用
+    tokens_path = ROOT / "design-tokens.css"
+    tokens = tokens_path.read_text(encoding="utf-8") if tokens_path.exists() else ""
     return f"""<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="自动聚合公开 RSS 羊毛信息，每15分钟自动更新，未经人工核实，领取条件以官方页面为准。">
 <title>羊毛情报局 · 自动聚合</title>
 <style>
-body{{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#f6f6f8;color:#1c1c1e}}
-header{{position:sticky;top:0;background:#fff;padding:14px 16px;border-bottom:1px solid #e5e5ea;z-index:9}}
-h1{{font-size:20px;margin:0 0 4px}} .meta{{font-size:12px;color:#8e8e93}}
-input{{width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;border:1px solid #d1d1d6;border-radius:10px;font-size:15px}}
-.chips{{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}}
-.chip{{flex:0 0 auto;border:1px solid #d1d1d6;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}}
-.chip.on{{background:#e03131;color:#fff;border-color:#e03131}}
-main{{max-width:760px;margin:0 auto;padding:12px}}
-.card{{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}}
-.tag{{display:inline-block;font-size:11px;color:#e03131;background:#fff1f1;border-radius:6px;padding:2px 7px;margin-right:6px}}
-.src{{font-size:11px;color:#8e8e93}}
-.card a{{color:#1c1c1e;text-decoration:none;font-weight:600;font-size:16px;line-height:1.45;display:block;margin:6px 0 4px}}
-.sum{{font-size:13px;color:#555;line-height:1.55}} .date{{font-size:11px;color:#aeaeb2;margin-top:8px}}
-footer{{text-align:center;font-size:12px;color:#aeaeb2;padding:20px 16px 32px;line-height:1.7}}
+{tokens}
+*{{box-sizing:border-box}}
+html{{-webkit-text-size-adjust:100%}}
+body{{margin:0;background:var(--canvas);color:var(--ink);
+  font-family:var(--font-ui);font-size:var(--fs-body);line-height:var(--lh-body)}}
+.wrap{{max-width:var(--content-max);margin:0 auto;padding:0 var(--margin)}}
+
+/* ---- 页眉：番茄红只用在标题气泡一处，白字只用大字 ---- */
+header{{padding:26px 0 6px}}
+.hero{{position:relative;display:inline-block;max-width:100%;
+  background:linear-gradient(135deg,var(--tomato-lit),var(--tomato) 55%);
+  border-radius:19px 14px 16px 14px/14px 18px 14px 17px;
+  box-shadow:var(--shadow-bubble);
+  padding:18px var(--bubble-padding-hero) 16px;margin-bottom:var(--tail-hero)}}
+.hero::after{{content:"";position:absolute;left:34px;bottom:calc(-1 * var(--tail-hero) + 12px);
+  width:30px;height:var(--tail-hero);background:var(--tomato);
+  clip-path:polygon(0 0,100% 0,18% 100%);border-radius:var(--radius-tail)}}
+h1{{margin:0;font-family:var(--font-rounded);font-weight:900;
+  font-size:clamp(34px,9vw,var(--fs-quote-hero));line-height:var(--lh-quote);
+  color:var(--on-tomato);letter-spacing:0}}
+.meta{{margin:2px 0 0 6px;font-size:var(--fs-attribution);color:var(--secondary)}}
+
+/* ---- 搜索 + 筛选：玻璃胶囊，选中只加粗不变色 ---- */
+.controls{{position:sticky;top:0;z-index:9;padding:14px 0 12px;
+  background:linear-gradient(var(--canvas) 78%,transparent)}}
+.search{{display:block;width:100%;appearance:none;border:0;outline:0;
+  background:var(--glass-strong);backdrop-filter:blur(14px) saturate(1.4);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);
+  border-radius:var(--radius-pill);box-shadow:var(--shadow-strip);
+  padding:13px 20px;font:400 var(--fs-body)/1.2 var(--font-ui);color:var(--ink)}}
+.search::placeholder{{color:var(--secondary)}}
+.search:focus-visible{{box-shadow:0 0 0 2px var(--ink)}}
+.chips{{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;
+  margin-top:10px;padding:6px;border-radius:var(--radius-pill);
+  background:var(--glass);backdrop-filter:blur(14px) saturate(1.4);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:var(--shadow-strip)}}
+.chips::-webkit-scrollbar{{display:none}}
+.chip{{flex:0 0 auto;border:0;background:transparent;cursor:pointer;
+  border-radius:var(--radius-pill);padding:7px 13px;
+  font:400 var(--fs-attribution)/1.2 var(--font-ui);color:var(--ink)}}
+.chip.on{{font-weight:700}}
+.chip:focus-visible{{outline:2px solid var(--ink);outline-offset:-2px}}
+
+/* ---- 气泡卡片：手切彩纸，边角微歪（不对称圆角），不旋转整卡 ---- */
+main{{padding:10px 0 8px}}
+.grid{{display:grid;grid-template-columns:1fr;gap:26px var(--bubble-gap)}}
+.item{{min-width:0}}
+.card{{position:relative;height:100%;
+  padding:var(--bubble-padding-v) var(--bubble-padding) 16px;
+  box-shadow:var(--shadow-bubble)}}
+.card::after{{content:"";position:absolute;bottom:calc(-1 * var(--tail) + 8px);
+  width:30px;height:var(--tail);clip-path:polygon(0 0,100% 0,22% 100%)}}
+/* 颜色轮换 butter / sky / pink，左上 sheen 用 lit 变体 */
+.item:nth-child(3n+1) .card{{background:linear-gradient(135deg,var(--butter-lit),var(--butter) 55%)}}
+.item:nth-child(3n+2) .card{{background:linear-gradient(135deg,var(--sky-lit),var(--sky) 55%)}}
+.item:nth-child(3n)   .card{{background:linear-gradient(135deg,var(--pink-lit),var(--pink) 55%)}}
+.item:nth-child(3n+1) .card::after{{background:var(--butter)}}
+.item:nth-child(3n+2) .card::after{{background:var(--sky)}}
+.item:nth-child(3n)   .card::after{{background:var(--pink)}}
+/* 三种边角漂移变体轮换，邻居不同 */
+.item:nth-child(3n+1) .card{{border-radius:14px 16px 18px 14px/19px 14px 15px 16px}}
+.item:nth-child(3n+2) .card{{border-radius:18px 14px 14px 17px/14px 17px 19px 14px}}
+.item:nth-child(3n)   .card{{border-radius:16px 18px 15px 14px/17px 14px 14px 18px}}
+/* 对话式左右交错：尾巴方向与留白镜像 */
+.item:nth-child(odd) .card{{margin-right:26px}}
+.item:nth-child(odd) .card::after{{left:34px}}
+.item:nth-child(even) .card{{margin-left:26px}}
+.item:nth-child(even) .card::after{{right:34px;clip-path:polygon(0 0,100% 0,78% 100%)}}
+.tag{{display:block;font-family:var(--font-rounded);font-weight:900;
+  font-size:var(--fs-attribution);line-height:1;color:var(--ink);margin-bottom:8px}}
+.card a{{display:block;color:var(--ink);text-decoration:none;
+  font-family:var(--font-rounded);font-weight:700;
+  font-size:21px;line-height:1.28;overflow-wrap:anywhere}}
+.card a:hover{{text-decoration:underline;text-underline-offset:3px}}
+.card a:focus-visible{{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}}
+.sum{{margin-top:8px;font-size:var(--fs-attribution);line-height:1.45;
+  color:rgba(22,35,74,.82);overflow-wrap:anywhere}}
+.attribution{{margin:calc(var(--tail) - 4px) 6px 0;font-size:var(--fs-attribution);
+  line-height:1.2;color:var(--secondary);overflow-wrap:anywhere}}
+.item:nth-child(even) .attribution{{text-align:right}}
+.empty{{grid-column:1/-1;text-align:center;color:var(--secondary);
+  font-size:var(--fs-subtitle);padding:48px 0}}
+footer{{text-align:center;font-size:var(--fs-annotation);color:var(--secondary);
+  padding:26px var(--margin) 40px;line-height:1.7}}
+
+/* ---- 桌面：多列网格，页眉与控件适配宽屏 ---- */
+@media (min-width:700px){{
+  header{{padding-top:40px}}
+  .controls{{display:grid;grid-template-columns:minmax(260px,420px) 1fr;
+    gap:12px;align-items:center}}
+  .chips{{margin-top:0}}
+  .grid{{grid-template-columns:repeat(2,1fr);gap:30px 18px}}
+  .item:nth-child(odd) .card{{margin-right:18px}}
+  .item:nth-child(even) .card{{margin-left:18px}}
+  .card a{{font-size:var(--fs-section)}}
+}}
+@media (min-width:1080px){{
+  .grid{{grid-template-columns:repeat(3,1fr)}}
+}}
+@media (prefers-reduced-motion:reduce){{*{{transition:none!important}}}}
 </style></head><body>
-<header><h1>🧧 羊毛情报局 · 自动聚合</h1>
-<div class="meta" id="meta"></div>
-<input id="q" type="search" placeholder="搜索：立减金 / Token / 会员 / 游戏…">
-<div class="chips"><button class="chip on" data-cat="">全部</button>{buttons}</div>
-</header><main id="list"></main>
+<div class="wrap">
+<header>
+  <div class="hero"><h1>羊毛情报局</h1></div>
+  <p class="meta" id="meta"></p>
+</header>
+<div class="controls">
+  <input class="search" id="q" type="search" placeholder="搜索：立减金 / Token / 会员 / 游戏…" aria-label="搜索羊毛">
+  <nav class="chips" aria-label="分类筛选"><button class="chip on" data-cat="">全部</button>{buttons}</nav>
+</div>
+<main><div class="grid" id="list"></div></main>
+</div>
 <footer>自动聚合公开 RSS，未经人工核实，领取条件以官方页面为准。<br>绑卡、实名、自动续费等请自行判断，本站不代领、不收集个人信息。</footer>
 <script>
 const DATA = {payload};
 let cat = "", q = "";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}}[c]));
 const fmt = s => s ? new Date(s).toLocaleString("zh-CN", {{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}}) : "";
 document.getElementById("meta").textContent =
-  `共 ${{DATA.total}} 条 · 更新于 ${{new Date(DATA.generated_at).toLocaleString("zh-CN")}}（每小时自动更新）`;
+  `共 ${{DATA.total}} 条 · 更新于 ${{new Date(DATA.generated_at).toLocaleString("zh-CN")}}（每15分钟自动更新）`;
 function render() {{
   const items = DATA.items.filter(i =>
     (!cat || i.category === cat) &&
     (!q || (i.title + i.summary + i.source).toLowerCase().includes(q)));
   document.getElementById("list").innerHTML = items.length ? items.map(i => `
-    <article class="card"><span class="tag">${{i.category}}</span><span class="src">${{i.source}}</span>
-    <a href="${{i.link}}" target="_blank" rel="noopener noreferrer">${{i.title}}</a>
-    <div class="sum">${{i.summary}}</div><div class="date">${{fmt(i.date)}}</div></article>`).join("")
-    : '<p style="text-align:center;color:#8e8e93;padding:40px 0">没有匹配的羊毛，换个关键词试试</p>';
+    <article class="item"><div class="card">
+      <span class="tag">${{esc(i.category)}}</span>
+      <a href="${{esc(i.link)}}" target="_blank" rel="noopener noreferrer">${{esc(i.title)}}</a>
+      ${{i.summary ? `<div class="sum">${{esc(i.summary)}}</div>` : ""}}
+    </div><p class="attribution">${{esc(i.source)}}${{i.date ? " · " + fmt(i.date) : ""}}</p></article>`).join("")
+    : '<p class="empty">没有匹配的羊毛，换个关键词试试</p>';
 }}
 document.querySelectorAll(".chip").forEach(b => b.onclick = () => {{
   document.querySelectorAll(".chip").forEach(x => x.classList.remove("on"));
@@ -284,6 +384,7 @@ document.querySelectorAll(".chip").forEach(b => b.onclick = () => {{
 document.getElementById("q").oninput = e => {{ q = e.target.value.trim().toLowerCase(); render(); }};
 render();
 </script></body></html>"""
+
 
 
 if __name__ == "__main__":

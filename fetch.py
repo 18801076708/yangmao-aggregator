@@ -675,6 +675,36 @@ html[lang=en] .search input::placeholder { font-size: var(--aside) }
   .lead .meta { flex-wrap: wrap }
   .lead .tag::before { content: none }
 }
+#refresh {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s1);
+  color: var(--ink); font: 600 var(--time) var(--sans); white-space: nowrap;
+  min-width: 38px; min-height: 38px; padding-inline: var(--s2);
+}
+#refresh .icon { width: 17px; height: 17px; stroke-width: 2 }
+#refresh:hover span { text-decoration: underline; text-underline-offset: 4px }
+#refresh:disabled { cursor: progress; color: var(--secondary) }
+@media (prefers-reduced-motion: no-preference) {
+  #refresh[aria-busy] .icon { animation: spin 1s linear infinite }
+  @keyframes spin { to { transform: rotate(360deg) } }
+}
+#refresh-status {
+  position: fixed; z-index: 4; bottom: max(28px, env(safe-area-inset-bottom));
+  left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 40px);
+  color: var(--paper); background: var(--ink); border-radius: var(--radius-note);
+  font: 500 var(--aside)/1.5 var(--sans); padding: var(--s3) var(--s7);
+  pointer-events: none; text-align: center;
+}
+#refresh-status:empty { display: none }
+@media (max-width:1099px) {
+  .status { display: grid; grid-template-columns: auto auto; align-items: center; gap: 5px var(--s2) }
+  .sync { grid-column: 1 / -1; grid-row: 2; justify-self: end }
+  .total { text-align: right; white-space: nowrap }
+  #refresh { grid-column: 2; grid-row: 1; padding: 0; margin-block: -7px }
+}
+@media (max-width:389px) {
+  html[lang=en] #refresh span { display: none }
+  html[lang=en] #refresh { justify-content: flex-end }
+}
 </style>
 </head>
 <body>
@@ -796,6 +826,11 @@ html[lang=en] .search input::placeholder { font-size: var(--aside) }
     <div class="status">
       <span class="total">共 <b>''' + str(data["total"]) + '''</b> 条情报</span>
       <span class="sync label">每15分钟自动更新</span>
+      <button type="button" id="refresh" aria-label="刷新情报" title="检查已发布的最新情报">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.5 4v6h-6m-11 10v-6h6M20 10a8.25 8.25 0 0 0-15.8-1M4 14a8.25 8.25 0 0 0 15.8 1"/>
+        </svg><span>刷新</span>
+      </button>
     </div>
     <div class="search" role="search">
       <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
@@ -890,13 +925,13 @@ html[lang=en] .search input::placeholder { font-size: var(--aside) }
 </main>
 <p class="wrap translation-note"></p>
 <footer class="wrap">自动聚合公开 RSS，未经人工核实，领取条件以官方页面为准；<wbr>绑卡、实名、自动续费等请自行判断，本站不代领、不收集个人信息。</footer>
+<div id="refresh-status" role="status" aria-live="polite" aria-atomic="true"></div>
 <button id="top" aria-label="返回顶部" title="返回顶部" hidden><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
 ''' + MARKER + payload + '''</script>
 <script>
 const $ = selector => document.querySelector(selector);
 const search = $('#q');
 const chips = [...document.querySelectorAll('.chip')];
-const dictionary = new Map(Object.entries(JSON.parse($('#reading-v1').textContent)));
 const localeKey = 'yangmao.readingLanguage';
 let language = 'zh', category = '', focused = false;
 // 先看时效性强、门槛低的情报，同一优先级保持原时间顺序。
@@ -924,16 +959,20 @@ const sources = {
   '省省吧·AI大模型':'Shengshengba · AI', '云天明出海':'Yun Tianming',
   'WorthIt 出海羊毛周刊':'WorthIt Weekly', 'もくもくもこブログ':'Mokumokumoko'
 };
-const entries = [...document.querySelectorAll('article')].map(card => {
-  const title = card.querySelector('.title');
-  const summary = card.querySelector('.summary');
-  const source = card.querySelector('.source');
-  const original = [title.textContent, summary?.textContent || ''];
-  const localized = original.map(text => dictionary.get(text) || []);
-  const sourceNames = [source.textContent, sources[source.textContent] || source.textContent];
-  const text = [...original, ...localized.flat(), ...sourceNames].join(' ').toLowerCase();
-  return {card, title, summary, original, localized, source, sourceNames, text, showOriginal:false};
-});
+function readEntries(root) {
+  const dictionary = new Map(Object.entries(JSON.parse(root.querySelector('#reading-v1').textContent)));
+  return [...root.querySelectorAll('#list > article')].map(card => {
+    const title = card.querySelector('.title');
+    const summary = card.querySelector('.summary');
+    const source = card.querySelector('.source');
+    const original = [title.textContent, summary?.textContent || ''];
+    const localized = original.map(text => dictionary.get(text) || []);
+    const sourceNames = [source.textContent, sources[source.textContent] || source.textContent];
+    const text = [...original, ...localized.flat(), ...sourceNames].join(' ').toLowerCase();
+    return {card, title, summary, original, localized, source, sourceNames, text, showOriginal:false};
+  });
+}
+let entries = readEntries(document);
 function renderEntry(entry) {
   const {card, title, summary, original, localized, source, sourceNames, showOriginal} = entry;
   const index = language === 'zh' ? 0 : 1;
@@ -971,6 +1010,11 @@ function applyLanguage() {
   $('.updated').firstChild.nodeValue = t('更新于 ', 'Updated ');
   $('.total').firstChild.nodeValue = t('共 ', '');
   $('.total').lastChild.nodeValue = t(' 条情报', ' deals');
+  const fileCopy = location.protocol === 'file:';
+  const label = fileCopy ? t('打开在线版', 'Open live site') : t('刷新情报', 'Refresh deals');
+  $('#refresh').setAttribute('aria-label', label);
+  $('#refresh').title = fileCopy ? label : t('检查已发布的最新情报', 'Check for newly published deals');
+  $('#refresh span').textContent = fileCopy ? t('在线版', 'Online') : t('刷新', 'Refresh');
   $('.sync').textContent = t('每15分钟自动更新', 'Updated every 15 min');
   $('.languages').setAttribute('aria-label', t('阅读语言', 'Reading language'));
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === language));
@@ -1009,16 +1053,10 @@ document.querySelectorAll('[data-lang]').forEach(button => {
     applyLanguage();
   };
 });
-entries.forEach(entry => {
-  entry.card.querySelector('.original').onclick = () => {
-    entry.showOriginal = !entry.showOriginal;
-    renderEntry(entry);
-    if (entry.summary) measure(entry.summary);
-  };
-});
 const priority = Object.keys(reasons);
-const picks = entries.filter(({card}) => card.dataset.reason)
+const getPicks = () => entries.filter(({card}) => card.dataset.reason)
   .sort((a,b) => priority.indexOf(a.card.dataset.reason) - priority.indexOf(b.card.dataset.reason));
+let picks = getPicks();
 function switchFeed(next) {
   if (focused === next) return;
   focused = next;
@@ -1114,15 +1152,101 @@ function measureVisible() {
 const observer = new ResizeObserver(changes => {
   for (const {target} of changes) measure(target);
 });
-document.querySelectorAll('.summary').forEach(p => {
-  observer.observe(p);
-  const button = p.parentElement.querySelector('.more');
-  button.onclick = () => {
-    const expanded = p.classList.toggle('open');
-    button.setAttribute('aria-expanded', expanded);
-    button.querySelector('span').textContent = expanded ? t('收起摘要', 'Less') : t('展开摘要', 'More');
-  };
-});
+function bindCards() {
+  entries.forEach(entry => {
+    entry.card.querySelector('.original').onclick = () => {
+      entry.showOriginal = !entry.showOriginal;
+      renderEntry(entry);
+      if (entry.summary) measure(entry.summary);
+    };
+    const p = entry.summary;
+    if (!p) return;
+    observer.observe(p);
+    const button = p.parentElement.querySelector('.more');
+    button.onclick = () => {
+      const expanded = p.classList.toggle('open');
+      button.setAttribute('aria-expanded', expanded);
+      button.querySelector('span').textContent = expanded ? t('收起摘要', 'Less') : t('展开摘要', 'More');
+    };
+  });
+}
+bindCards();
+const refreshButton = $('#refresh');
+const refreshStatus = $('#refresh-status');
+let messageTimer;
+function announce(message, temporary = true) {
+  clearTimeout(messageTimer);
+  refreshStatus.textContent = message;
+  if (temporary) messageTimer = setTimeout(() => { refreshStatus.textContent = ''; }, 4000);
+}
+function installSnapshot(page) {
+  // 只使用本站生成的情报节点和译文，不执行返回页面中的脚本。
+  const time = page.querySelector('.updated time');
+  const stamp = Date.parse(time?.dateTime);
+  const total = Number(page.querySelector('.total b')?.textContent);
+  const cards = page.querySelectorAll('#list > article');
+  if (!Number.isFinite(stamp) || !total || total !== cards.length || !page.querySelector('#reading-v1')) {
+    throw Error('Incomplete snapshot');
+  }
+  if (stamp <= Date.parse($('.updated time').dateTime)) {
+    announce(t('已是最新情报', 'You’re up to date'));
+    return;
+  }
+  const incoming = readEntries(page);
+  const previous = new Map(entries.map(entry => [entry.card.querySelector('a')?.href, entry]));
+  let added = 0;
+  for (const entry of incoming) {
+    const link = entry.card.querySelector('a')?.href;
+    const old = link && previous.get(link);
+    if (!old) added++;
+    entry.showOriginal = old?.showOriginal || false;
+    if (entry.summary && old?.summary?.classList.contains('open')) {
+      entry.summary.classList.add('open');
+      entry.card.querySelector('.more').setAttribute('aria-expanded', 'true');
+    }
+    renderEntry(entry);
+    entry.card.querySelector('.reason').hidden = !focused || !entry.card.dataset.reason;
+  }
+  observer.disconnect();
+  $('.lead article')?.remove();
+  entries = incoming;
+  picks = getPicks();
+  $('#list').replaceChildren(...(focused ? picks : entries).map(entry => entry.card));
+  $('.total b').textContent = total;
+  $('.updated time').dateTime = time.dateTime;
+  $('.updated time').textContent = time.textContent;
+  bindCards();
+  filter();
+  requestAnimationFrame(measureVisible);
+  announce(added ? t('已更新，新增 ' + added + ' 条情报', added + (added === 1 ? ' new deal' : ' new deals'))
+    : t('已更新，暂无新增情报', 'Updated. No new deals.'));
+}
+refreshButton.onclick = async () => {
+  if (refreshButton.disabled) return;
+  if (location.protocol === 'file:') {
+    window.open('https://18801076708.github.io/yangmao-aggregator/', '_blank', 'noopener,noreferrer');
+    return;
+  }
+  refreshButton.disabled = true;
+  refreshButton.setAttribute('aria-busy', 'true');
+  announce(t('正在检查最新情报…', 'Checking for new deals…'), false);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const url = new URL(location.pathname, location.origin);
+    url.searchParams.set('refresh', Date.now());
+    const response = await fetch(url, {cache: 'no-store', mode: 'same-origin', signal: controller.signal});
+    if (!response.ok) throw Error('Refresh failed');
+    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+    installSnapshot(page);
+  } catch {
+    announce(t('刷新失败，已保留当前情报，请稍后重试', 'Refresh failed. Current deals kept. Please try again.'));
+  } finally {
+    clearTimeout(timer);
+    refreshButton.disabled = false;
+    refreshButton.removeAttribute('aria-busy');
+  }
+};
 applyLanguage();
 </script>
 </body>

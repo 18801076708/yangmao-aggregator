@@ -385,8 +385,8 @@ def render_html(data):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F0EAD8">
-<meta name="description" content="羊毛情报局，聚合公开 RSS 优惠信息，每15分钟自动更新。未经人工核实，领取条件以官方页面为准。">
-<title>羊毛情报局 · 自动聚合</title>
+<meta name="description" content="咩咩小报，聚合公开 RSS 优惠信息，每15分钟自动更新。未经人工核实，领取条件以官方页面为准。">
+<title>咩咩小报 · 自动聚合</title>
 <style>
 {tokens}
 ''' + '''
@@ -461,6 +461,12 @@ kbd { color: var(--secondary); font: italic var(--action) var(--serif); padding-
 }
 .chip { font: italic var(--tab)/1.3 var(--serif); color: var(--secondary); white-space: nowrap; min-height: 40px }
 .chip[aria-pressed=true] { color: var(--ink); font-style: normal }
+/* 同时预留斜体和粗体的字宽，选中分类时不会把相邻按钮挤到下一行。 */
+.chip::before {
+  content: attr(data-label); display: block; height: 0; visibility: hidden;
+  font-weight: 700; font-style: normal;
+}
+.chip[aria-pressed=true]::before { font-weight: 400; font-style: italic }
 .chip, .view { position: relative }
 .chip[aria-pressed=true]::after, .view[aria-pressed=true]::after, .empty p::after {
   content: ""; display: block; height: 6px;
@@ -638,6 +644,13 @@ footer { padding-top: var(--s3) }
 :lang(en) .lead .meta::before { content: "Latest" }
 html[lang=en] .chips { column-gap: clamp(14px, 1.6vw, 26px) }
 html[lang=en] .search input::placeholder { font-size: var(--aside) }
+@media(min-width:1100px) {
+  .name, .status { flex: none }
+  .search { min-width: 0 }
+}
+@media(min-width:390px) and (max-width:419px) {
+  html[lang=en] h1 { font-size: var(--section) }
+}
 @media(max-width: 1099px) {
   .mast { gap: var(--s4) }
   .search { flex: 1; min-width: 0; margin-left: 0 }
@@ -820,7 +833,7 @@ html[lang=en] .search input::placeholder { font-size: var(--aside) }
       </svg>
       <div>
         <span class="updated label">更新于 ''' + updated + '''</span>
-        <h1>羊毛情报局</h1>
+        <h1>咩咩小报</h1>
       </div>
     </div>
     <div class="status">
@@ -961,7 +974,7 @@ const sources = {
 };
 function readEntries(root) {
   const dictionary = new Map(Object.entries(JSON.parse(root.querySelector('#reading-v1').textContent)));
-  return [...root.querySelectorAll('#list > article')].map(card => {
+  function readCard(card) {
     const title = card.querySelector('.title');
     const summary = card.querySelector('.summary');
     const source = card.querySelector('.source');
@@ -970,9 +983,14 @@ function readEntries(root) {
     const sourceNames = [source.textContent, sources[source.textContent] || source.textContent];
     const text = [...original, ...localized.flat(), ...sourceNames].join(' ').toLowerCase();
     return {card, title, summary, original, localized, source, sourceNames, text, showOriginal:false};
-  });
+  }
+  const entries = [...root.querySelectorAll('#list > article')].map(readCard);
+  // “最新收录”独立展示，切换筛选时不移动头条，也不影响它的原文和展开状态。
+  const headline = entries.length ? readCard(entries[0].card.cloneNode(true)) : null;
+  return {entries, headline};
 }
-let entries = readEntries(document);
+let {entries, headline} = readEntries(document);
+const allCards = () => headline ? [headline, ...entries] : entries;
 function renderEntry(entry) {
   const {card, title, summary, original, localized, source, sourceNames, showOriginal} = entry;
   const index = language === 'zh' ? 0 : 1;
@@ -1004,9 +1022,9 @@ function renderEntry(entry) {
 }
 function applyLanguage() {
   document.documentElement.lang = t('zh-CN', 'en');
-  document.title = t('羊毛情报局 · 自动聚合', 'Deal Journal · Aggregated offers');
+  document.title = t('咩咩小报 · 自动聚合', 'Baa Baa News · Aggregated offers');
   $('.updated time').title = t('北京时间', 'Beijing time');
-  $('h1').textContent = t('羊毛情报局', 'Deal Journal');
+  $('h1').textContent = t('咩咩小报', 'Baa Baa News');
   $('.updated').firstChild.nodeValue = t('更新于 ', 'Updated ');
   $('.total').firstChild.nodeValue = t('共 ', '');
   $('.total').lastChild.nodeValue = t(' 条情报', ' deals');
@@ -1025,6 +1043,7 @@ function applyLanguage() {
   $('.views').setAttribute('aria-label', t('显示方式', 'Layout'));
   chips.forEach(chip => {
     chip.textContent = t(chip.dataset.cat || '全部', categories[chip.dataset.cat]);
+    chip.dataset.label = chip.textContent;
   });
   const labels = [t('网格视图', 'Grid view'), t('列表视图', 'List view'), t('返回顶部', 'Back to top')];
   document.querySelectorAll('.view, #top').forEach((b,i) => {
@@ -1038,7 +1057,7 @@ function applyLanguage() {
   $('#focus span').textContent = t('重点关注', 'Top picks');
   $('#focus-note').textContent = t('从近 7 天的情报中自动筛选，优先展示限时免费和低门槛优惠。有效期以活动页为准。',
     'Selected automatically from the past 7 days. Limited-time and low-barrier offers come first. Check the offer page for expiry dates.');
-  entries.forEach(entry => {
+  allCards().forEach(entry => {
     entry.showOriginal = false;
     renderEntry(entry);
   });
@@ -1074,15 +1093,11 @@ $('#latest').onclick = () => switchFeed(false);
 $('#focus').onclick = () => switchFeed(true);
 function filter() {
   const query = search.value.trim().toLowerCase();
-  // 首页首条仅展示一次。进入搜索或分类后原位还原，保留抓取顺序。
-  const lead = $('.lead');
-  const first = entries[0]?.card;
-  const featured = !focused && entries.length > 1 && !category && !query;
-  lead.hidden = !featured;
-  if (featured && first.parentNode !== lead) lead.prepend(first);
-  if (first && !featured && first.parentNode === lead) {
-    if (focused) first.remove();
-    else $('#list').prepend(first);
+  // 默认列表省去已展示的头条，搜索、分类或重点列表仍能命中这条情报。
+  if (!focused && headline) {
+    const first = entries[0].card;
+    if (!category && !query) first.remove();
+    else if (!first.isConnected) $('#list').prepend(first);
   }
   let count = 0;
   for (const {card, text} of (focused ? picks : entries)) {
@@ -1109,8 +1124,7 @@ function select(button) {
   chips.forEach(chip => chip.setAttribute('aria-pressed', chip === button));
   const pastHeader = window.scrollY >= $('header').offsetHeight;
   filter();
-  if (!category && !search.value.trim()) window.scrollTo(0, 0);
-  else if (pastHeader) window.scrollTo(0, $('header').offsetHeight);
+  if (pastHeader) window.scrollTo(0, $('header').offsetHeight);
 }
 chips.forEach(button => button.onclick = () => select(button));
 search.oninput = filter;
@@ -1147,13 +1161,17 @@ function measure(p) {
   p.parentElement.querySelector('.more').hidden = !expanded && p.scrollHeight <= p.clientHeight + 1;
 }
 function measureVisible() {
-  for (const entry of entries) if (entry.summary && entry.card.isConnected && !entry.card.hidden) measure(entry.summary);
+  for (const entry of allCards()) if (entry.summary && entry.card.isConnected && !entry.card.hidden) measure(entry.summary);
 }
 const observer = new ResizeObserver(changes => {
   for (const {target} of changes) measure(target);
 });
 function bindCards() {
-  entries.forEach(entry => {
+  const lead = $('.lead');
+  lead.querySelector('article')?.remove();
+  lead.hidden = !headline;
+  if (headline) lead.prepend(headline.card);
+  allCards().forEach(entry => {
     entry.card.querySelector('.original').onclick = () => {
       entry.showOriginal = !entry.showOriginal;
       renderEntry(entry);
@@ -1193,23 +1211,27 @@ function installSnapshot(page) {
     return;
   }
   const incoming = readEntries(page);
-  const previous = new Map(entries.map(entry => [entry.card.querySelector('a')?.href, entry]));
-  let added = 0;
-  for (const entry of incoming) {
-    const link = entry.card.querySelector('a')?.href;
-    const old = link && previous.get(link);
-    if (!old) added++;
+  const linkOf = entry => entry?.card.querySelector('a')?.href;
+  const previous = new Map(entries.map(entry => [linkOf(entry), entry]));
+  function restoreReading(entry, old) {
     entry.showOriginal = old?.showOriginal || false;
     if (entry.summary && old?.summary?.classList.contains('open')) {
       entry.summary.classList.add('open');
       entry.card.querySelector('.more').setAttribute('aria-expanded', 'true');
     }
     renderEntry(entry);
+  }
+  let added = 0;
+  for (const entry of incoming.entries) {
+    const link = linkOf(entry);
+    const old = link && previous.get(link);
+    if (!old) added++;
+    restoreReading(entry, old);
     entry.card.querySelector('.reason').hidden = !focused || !entry.card.dataset.reason;
   }
+  restoreReading(incoming.headline, linkOf(incoming.headline) === linkOf(headline) ? headline : null);
   observer.disconnect();
-  $('.lead article')?.remove();
-  entries = incoming;
+  ({entries, headline} = incoming);
   picks = getPicks();
   $('#list').replaceChildren(...(focused ? picks : entries).map(entry => entry.card));
   $('.total b').textContent = total;

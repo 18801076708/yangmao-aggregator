@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/bookmarks/{id} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid
+          && request.auth.token.firebase.sign_in_provider == 'password'
+          && request.auth.token.email_verified == true;
+      }
+      allow read, delete: if owner();
+      allow create, update: if owner()
+        && id.matches('^[0-9a-f]{64}$')
+        && request.resource.data.keys().hasOnly(['payload'])
+        && request.resource.data.payload is string
+        && request.resource.data.payload.size() <= 100000;
+    }
+  }
+}

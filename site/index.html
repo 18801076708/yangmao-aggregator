@@ -432,6 +432,40 @@ html[lang=en] .search input::placeholder { font-size: var(--aside) }
 @media(max-width:374px) {
   #feeds { font-size: var(--row) }
 }
+#sync-box {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s3); flex-wrap: wrap;
+  background: var(--sheet); border: var(--sticker-edge); border-radius: var(--radius-note);
+  margin-bottom: var(--s3); padding: var(--s3) var(--s6);
+  font: var(--time)/1.6 var(--sans); overflow-wrap: anywhere;
+}
+#sync-box div { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s4) }
+#sync-box button { font-weight: 600; min-height: 38px; text-decoration: underline; text-underline-offset: 3px }
+#sync-box button:disabled { opacity: .6; cursor: default }
+#sync-box #sync-login, #sync-box #sync-copy {
+  background: var(--butter); padding: 0 var(--s5); border-radius: var(--radius-row);
+  border: 1px solid var(--ink); text-decoration: none;
+}
+#auth-dialog {
+  width: min(400px, 92vw); padding: var(--s9); color: var(--ink);
+  background: var(--sticker); box-shadow: var(--sticker-shadow); border: var(--sticker-edge);
+  border-radius: var(--radius-hero); font: var(--aside)/1.6 var(--sans);
+}
+#auth-dialog::backdrop { background: rgb(34 35 34 / 40%) }
+#auth-title { font-family: var(--serif); margin-right: var(--s10) }
+#auth-close { position: absolute; right: var(--s3); top: var(--s3); width: 40px; height: 40px; font-size: var(--action) }
+#auth-info, #auth-notice { margin-top: var(--s3); color: var(--secondary) }
+#auth-notice { font-size: var(--time); border-top: var(--rule); padding-top: var(--s3) }
+#auth-fields { margin: 0; padding: 0; border: none; min-width: 0 }
+#auth-fields label { display: block; margin-top: var(--s5); font-weight: 600 }
+#auth-fields input, #auth-submit {
+  display: block; width: 100%; padding: var(--s3); border-radius: var(--radius-row);
+  margin-top: var(--s1); border: 1px solid var(--hairline); background: var(--sheet); font: 400 var(--row) var(--sans);
+}
+#auth-submit { margin-top: var(--s7); background: var(--butter); border-color: var(--ink); font-weight: 600; min-height: 44px }
+#auth-fields:disabled { opacity: .6 }
+.auth-actions { display: flex; justify-content: space-between; gap: var(--s2); margin-top: var(--s2) }
+.auth-actions button { min-height: 40px; text-decoration: underline; text-underline-offset: 4px; font-size: var(--time) }
+#auth-msg:not(:empty) { padding: var(--s2) var(--s3); border-left: 3px solid var(--butter); background: var(--sheet) }
 </style>
 </head>
 <body>
@@ -645,6 +679,11 @@ html[lang=en] .search input::placeholder { font-size: var(--aside) }
     </div>
   </div>
   <p id="focus-note" hidden></p>
+  <div id="sync-box" hidden>
+    <span id="sync-state" role="status"></span>
+    <div><button id="sync-login"></button><button id="sync-copy" hidden></button>
+      <button id="sync-resend" hidden></button><button id="sync-retry" hidden></button><button id="sync-out" hidden></button></div>
+  </div>
   <div id="saved-tools" hidden>
     <span id="saved-note"></span>
     <div><button id="export"></button><button id="import"></button></div>
@@ -7599,6 +7638,21 @@ html[lang=en] .search input::placeholder { font-size: var(--aside) }
 </main>
 <p class="wrap translation-note"></p>
 <footer class="wrap">自动聚合公开 RSS，未经人工核实，领取条件以官方页面为准；<wbr>绑卡、实名、自动续费等请自行判断，本站不代领、不收集个人信息。</footer>
+<dialog id="auth-dialog" aria-labelledby="auth-title">
+  <button id="auth-close" type="button" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-clear"/></svg></button>
+  <h2 id="auth-title"></h2>
+  <p id="auth-info"></p>
+  <form id="auth-form" method="dialog">
+    <fieldset id="auth-fields">
+      <label><span id="email-label"></span><input id="auth-email" type="email" autocomplete="username" required maxlength="254"></label>
+      <label id="auth-secret"><span id="password-label"></span><input id="auth-password" type="password" autocomplete="current-password" required maxlength="256"></label>
+      <button type="submit" id="auth-submit"></button>
+      <div class="auth-actions"><button type="button" id="auth-mode"></button><button type="button" id="auth-forgot"></button></div>
+    </fieldset>
+  </form>
+  <p id="auth-msg" role="status"></p>
+  <p id="auth-notice"></p>
+</dialog>
 <template id="save-button">
   <button class="save" type="button" aria-pressed="false">
     <svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg><span>收藏</span>
@@ -7756,10 +7810,286 @@ function savedCard(data, index) {
   bindCard(entry);
   return entry;
 }
+// 登录前只使用原有本地收藏。云端记录按账号隔离，不写入共用的本地收藏。
+const cloudConfig = {
+  apiKey:'AIzaSyCh3aGXz-jNYKklAGa0HN_r0cG-ORxtlkw',
+  authDomain:'miemie-news.firebaseapp.com',
+  projectId:'miemie-news',
+  appId:'1:877538206896:web:725ca1a2d7d0e79e1ac775'
+};
+const cloudEnabled = location.protocol === 'https:';
+const remembered = 'miemie.sync.v1';
+let cloud = null, loadingCloud = false, sdk, signedUser = null, syncFailure = false;
+function renderCloud() {
+  $('#sync-box').hidden = !cloudEnabled || feed !== 'saved';
+  if (!cloudEnabled) return;
+  $('#sync-login').hidden = !!signedUser;
+  $('#sync-login').disabled = loadingCloud;
+  $('#sync-login').textContent = loadingCloud ? t('正在连接…','Connecting…') : t('登录同步收藏','Sign in to sync');
+  $('#sync-out').hidden = !signedUser;
+  $('#sync-out').textContent = t('退出登录','Sign out');
+  const verifying = signedUser && !signedUser.emailVerified;
+  $('#sync-resend').hidden = !verifying;
+  $('#sync-resend').textContent = t('重发验证邮件','Resend email');
+  $('#sync-retry').hidden = !verifying && !syncFailure;
+  $('#sync-retry').disabled = loadingCloud;
+  $('#sync-retry').textContent = verifying ? t('我已验证','I verified my email') : t('重新连接','Retry');
+  $('#sync-copy').hidden = !cloud?.ready;
+  $('#sync-copy').textContent = t('合并本机收藏','Merge local saves');
+  const identity = signedUser?.email || '';
+  const state = loadingCloud && !signedUser ? t('正在连接云端…','Connecting…')
+    : syncFailure ? t('连接失败，当前显示本机记录，请重试。','Connection failed. Showing local saves. Please retry.')
+    : !signedUser ? t('登录后可跨设备查看收藏。本机记录需确认后才会上传。','Sign in to sync across devices. Local saves stay here until you merge them.')
+    : verifying ? t('请在邮箱中点击验证链接，再点「我已验证」。', 'Open the email link, then confirm here.')
+    : !cloud?.ready ? t('正在读取云端收藏，暂时显示本机记录。','Loading cloud saves. Showing local deals for now.')
+    : cloud.sending ? t('正在同步，请暂时不要关闭页面。','Syncing. Keep this tab open.')
+    : cloud.offline ? t('已离线，等待重新连接。','Offline. Waiting for connection.')
+    : t('云端已同步','Synced');
+  $('#sync-state').textContent = [identity,state].filter(Boolean).join(' · ');
+  $('#saved-note').hidden = !!signedUser && signedUser.emailVerified;
+  $('#sync-out').disabled = !!cloud?.sending;
+  $('#sync-copy').disabled = !!cloud?.sending || !!cloud?.offline;
+}
+function loadDevice() {
+  saved = new Map();
+  try { saved = loadSaved(); storageError = false } catch { storageError = true }
+  refreshSaved();
+}
+function followUser(user) {
+  cloud?.stop();
+  cloud = null;
+  signedUser = user;
+  syncFailure = false;
+  if (user && authDialog.open) authDialog.close();
+  refreshStatus.textContent = '';
+  loadDevice();
+  if (!user?.emailVerified) return;
+  const {db, fs} = sdk;
+  const collection = fs.collection(db, 'users', user.uid, 'bookmarks');
+  const session = cloud = {collection, ready:false, offline:true, sending:false, stop:()=>{}};
+  const timeout = setTimeout(()=>{ if (!session.ready) unavailable() }, 20000);
+  function unavailable() {
+    if (cloud !== session) return;
+    session.stop();
+    cloud = null;
+    syncFailure = true;
+    loadDevice();
+  }
+  const unsubscribe = fs.onSnapshot(collection, {includeMetadataChanges:true}, snap => {
+    if (cloud !== session) return;
+    session.offline = snap.metadata.fromCache;
+    if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) {
+      renderCloud();
+      return;
+    }
+    try {
+      const next = new Map();
+      for (const doc of snap.docs) {
+        const records = readSaved(doc.data().payload);
+        if (records.size !== 1) throw Error('Invalid bookmark');
+        for (const [k,row] of records) next.set(k,row);
+      }
+      const changed = !session.ready || serialize(next) !== serialize(saved);
+      clearTimeout(timeout);
+      session.ready = true;
+      saved = next;
+      if (changed) refreshSaved();
+      else renderCloud();
+    } catch { unavailable() }
+  }, unavailable);
+  session.stop = () => {clearTimeout(timeout); unsubscribe()};
+  renderCloud();
+}
+let authMode = 'login', sdkReady;
+function authMessage(text='') {
+  $('#auth-msg').textContent = text;
+}
+function authModeChange(mode) {
+  authMode = mode;
+  const join = mode === 'register', reset = mode === 'reset';
+  $('#auth-title').textContent = reset ? t('找回密码','Reset password') : join ? t('注册小报账号','Create an account') : t('登录同步收藏','Sign in to sync');
+  $('#auth-info').textContent = reset ? t('输入注册邮箱，查收重置密码邮件。','Enter your account email for a reset link.')
+    : join ? t('请设置小报专用密码。注册后，请到邮箱点击验证链接。','Choose a separate password. Verify your email after registering.')
+    : t('在其他设备登录同一账号，即可查看收藏。','Sign in on your other devices to view saved deals.');
+  $('#email-label').textContent = t('邮箱','Email');
+  $('#password-label').textContent = join ? t('小报密码（至少 8 位）','Password (8+ characters)') : t('小报密码','Password');
+  $('#auth-secret').hidden = reset;
+  $('#auth-password').disabled = reset;
+  $('#auth-password').autocomplete = join ? 'new-password' : 'current-password';
+  $('#auth-password').minLength = join ? 8 : 1;
+  $('#auth-password').value = '';
+  $('#auth-close').setAttribute('aria-label',t('关闭','Close'));
+  $('#auth-submit').textContent = reset ? t('发送重置邮件','Send reset email') : join ? t('注册并发送验证邮件','Register and verify') : t('登录','Sign in');
+  $('#auth-mode').textContent = mode === 'login' ? t('首次使用？注册账号','Create account') : t('返回登录','Back to sign in');
+  $('#auth-forgot').hidden = mode !== 'login';
+  $('#auth-forgot').textContent = t('忘记密码？','Forgot password?');
+  $('#auth-notice').textContent = t('Firebase 使用邮箱验证身份。验证后新增收藏保存到云端，旧收藏需手动合并。','Firebase handles sign-in. New saves sync after login. Previous local saves can be merged separately.');
+  authMessage();
+}
+async function initCloud() {
+  if (!sdkReady) sdkReady = (async()=>{
+    const base = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
+    const [appApi,authApi,fs] = await Promise.all(['app','auth','firestore'].map(m=>import(base+m+'.js')));
+    const app = appApi.getApps().find(a=>a.name==='miemie') || appApi.initializeApp(cloudConfig,'miemie');
+    const auth = authApi.getAuth(app);
+    const db = fs.getFirestore(app);
+    sdk = {auth,authApi,fs,db};
+    await auth.authStateReady();
+    authApi.onAuthStateChanged(auth, user=>{
+      try {
+        if (user) localStorage.setItem(remembered,'yes');
+        else localStorage.removeItem(remembered);
+      } catch {}
+      if (user || signedUser) followUser(user);
+    });
+  })().catch(e=>{sdkReady=null;throw e});
+  await sdkReady;
+  sdk.auth.languageCode = language === 'zh' ? 'zh-CN' : 'en';
+}
+function describeError(error) {
+  switch(error.code) {
+    case 'auth/invalid-email': return t('请检查邮箱格式。','Check your email address.');
+    case 'auth/invalid-credential': case 'auth/invalid-login-credentials':
+    case 'auth/wrong-password': case 'auth/user-not-found': return t('邮箱或密码有误，请重新输入。','Check your email and password.');
+    case 'auth/email-already-in-use': return t('请尝试登录或找回密码。','Try signing in or resetting your password.');
+    case 'auth/weak-password': case 'auth/password-does-not-meet-requirements': return t('请换一个更长的密码。','Try a longer password.');
+    case 'auth/too-many-requests': case 'auth/quota-exceeded': return t('已达到请求上限，请稍后重试。','Request limit reached. Try again later.');
+    default: return t('暂时无法连接，请检查网络后重试。','Could not connect. Check your network and retry.');
+  }
+}
+const authDialog = $('#auth-dialog');
+$('#sync-login').onclick = () => {
+  authModeChange('login');
+  authDialog.showModal();
+  $('#auth-email').focus();
+};
+$('#auth-close').onclick = ()=>authDialog.close();
+authDialog.onclose = ()=>$('#auth-form').reset();
+$('#auth-mode').onclick = ()=>authModeChange(authMode==='login'?'register':'login');
+$('#auth-forgot').onclick = ()=>authModeChange('reset');
+$('#auth-form').onsubmit = async event=>{
+  event.preventDefault();
+  if (loadingCloud) return;
+  const email = $('#auth-email').value.trim(), password = $('#auth-password').value;
+  const mode = authMode;
+  loadingCloud = true;
+  $('#auth-fields').disabled = true;
+  authMessage(t('正在连接…','Connecting…'));
+  try {
+    await initCloud();
+    if (!authDialog.open) return;
+    const {auth, authApi} = sdk;
+    if (mode==='reset') {
+      await authApi.sendPasswordResetEmail(auth,email);
+      authModeChange('login');
+      authMessage(t('如果该邮箱已注册，请查收重置邮件。','If this account exists, check your email for a reset link.'));
+      return;
+    }
+    const method = mode==='register' ? authApi.createUserWithEmailAndPassword : authApi.signInWithEmailAndPassword;
+    const {user} = await method(auth,email,password);
+    authDialog.close();
+    if (!user.emailVerified && mode==='register') await sendVerification();
+  } catch (error) {
+    if (authDialog.open) authMessage(describeError(error));
+  } finally {
+    loadingCloud=false;
+    $('#auth-fields').disabled=false;
+    renderCloud();
+  }
+};
+async function sendVerification() {
+  if (!signedUser || signedUser.emailVerified) return;
+  $('#sync-resend').disabled=true;
+  try {
+    await initCloud();
+    await sdk.authApi.sendEmailVerification(signedUser);
+    announce(t('验证邮件已发送，请查收。','Verification email sent.'));
+  } catch(error) { announce(describeError(error)) }
+  finally {$('#sync-resend').disabled=false}
+}
+$('#sync-resend').onclick = sendVerification;
+$('#sync-retry').onclick = async()=>{
+  try {
+    await initCloud();
+    const user = sdk.auth.currentUser;
+    if (!user) {followUser(null);return}
+    await user.reload();
+    if (!user.emailVerified) return announce(t('请先点邮件里的验证链接。','Open the verification link in your email first.'));
+    await user.getIdToken(true);
+    if (sdk.auth.currentUser === user) followUser(user);
+  } catch(error) { announce(describeError(error)) }
+};
+async function resumeSync() {
+  loadingCloud = true;
+  renderCloud();
+  try { await initCloud() } catch { syncFailure=true }
+  finally { loadingCloud=false;renderCloud() }
+}
+$('#sync-out').onclick = async () => {
+  if (!sdk || cloud?.sending) return;
+  try {
+    await sdk.authApi.signOut(sdk.auth);
+    try { localStorage.removeItem(remembered) } catch {}
+  } catch { announce(t('退出失败，请重试。','Could not sign out. Try again.')) }
+};
+async function writeCloud(change, session) {
+  if (session !== cloud || !session.ready || session.offline || session.sending || !navigator.onLine) {
+    announce(t('同步尚未就绪，未更改收藏，请稍后重试。','Sync unavailable. No changes made. Try again later.'));
+    return false;
+  }
+  const before = saved, next = new Map(before);
+  change(next);
+  const keys = [...new Set([...before.keys(), ...next.keys()])].filter(k=>before.get(k)!==next.get(k));
+  if (!keys.length) return true;
+  session.sending = true;
+  renderCloud();
+  const {fs, db} = sdk;
+  try {
+    // 每个链接单独存储，避免另一台设备新增的收藏被整份覆盖。
+    for (let i=0; i<keys.length; i+=100) {
+      const batch = fs.writeBatch(db);
+      let size = 0;
+      for (const key of keys.slice(i,i+100)) {
+        const hash = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key));
+        const id = [...new Uint8Array(hash)].map(n=>n.toString(16).padStart(2,'0')).join('');
+        const ref = fs.doc(session.collection,id);
+        if (next.has(key)) {
+          const payload = serialize(new Map([[key,next.get(key)]]));
+          size += new TextEncoder().encode(payload).length;
+          if (payload.length > 100000 || size > 8000000) throw Error('Oversize');
+          batch.set(ref,{payload});
+        } else batch.delete(ref);
+      }
+      if (session !== cloud || signedUser?.uid !== sdk.auth.currentUser?.uid) return false;
+      await batch.commit();
+    }
+    return session === cloud;
+  } catch {
+    if (session === cloud) announce(t('同步未完成，请检查网络或额度后重试。本机备份未更改。','Sync incomplete. Check your connection or quota. Local saves are unchanged.'));
+    return false;
+  } finally { session.sending = false; renderCloud() }
+}
+$('#sync-copy').onclick = async () => {
+  if (!cloud?.ready) return;
+  let local;
+  try { local = loadSaved() } catch {
+    announce(t('无法读取本机收藏。','Cannot read local saves.'));
+    return;
+  }
+  const added = [...local].filter(([k])=>!saved.has(k));
+  if (!added.length) return announce(t('没有需要合并的本机收藏。','No new local saves to merge.'));
+  if (!confirm(t('将 '+added.length+' 条本机收藏的标题、摘要、译文、来源、日期和链接上传到 '+signedUser.email+' 的云端收藏？本机原记录会保留。',
+    'Upload '+added.length+' local deals, including titles, summaries, translations, sources, dates and links, to '+signedUser.email+'? Local copies will be kept.'))) return;
+  if (await writeCloud(next=>added.forEach(([k,row])=>next.set(k,row)),cloud)) announce(t('本机收藏已合并。','Local saves merged.'));
+};
+window.addEventListener('beforeunload', event => {
+  if (cloud?.sending) {event.preventDefault();event.returnValue = true}
+});
 function updateSavedTools() {
+  renderCloud();
   $('#saved-note').textContent = storageError
     ? t('无法读取收藏，请检查浏览器的存储设置。', 'Cannot read saved deals. Check browser storage settings.')
-    : t('仅保存在当前浏览器，换设备前请先导出。',
+    : t('当前为本机收藏，清除浏览器数据前请先导出。',
         'Newest saves first. Export before switching devices or clearing this browser.');
   $('#export').disabled = !saved.size;
 }
@@ -7768,7 +8098,12 @@ function refreshSaved() {
   for (const entry of allCards()) setSavedButton(entry);
   if (feed === 'saved') showFeed();
 }
-function changeSaved(change) {
+async function changeSaved(change) {
+  if (cloud?.ready) return writeCloud(change,cloud);
+  if (loadingCloud || signedUser?.emailVerified) {
+    announce(t('云端尚未就绪，请稍后重试或退出后使用本机收藏。','Sync is not ready. Retry or sign out to use local saves.'));
+    return false;
+  }
   try {
     const next = loadSaved();
     change(next);
@@ -7782,19 +8117,23 @@ function changeSaved(change) {
   refreshSaved();
   return true;
 }
-function toggleSaved({key, data}) {
+async function toggleSaved({key, data}) {
+  const account = cloud?.ready ? cloud : null;
   const previous = saved.get(key);
   if (previous) {
-    if (changeSaved(next => next.delete(key))) {
-      announce(t('已取消收藏', 'Removed from saved'), true, () => {
-        if (changeSaved(next => next.set(key, previous))) announce(t('已恢复收藏', 'Restored'));
+    if (await changeSaved(next => next.delete(key))) {
+      announce(t('已取消收藏', 'Removed from saved'), true, async () => {
+        if (account !== (cloud?.ready ? cloud : null)) return;
+        if (await changeSaved(next => next.set(key, previous))) announce(t('已恢复收藏', 'Restored'));
       });
     }
-  } else if (changeSaved(next => next.set(key, {...data, savedAt:Date.now()}))) {
+  } else if (await changeSaved(next => next.set(key, {...data, savedAt:Date.now()}))) {
     announce(t('已加入「我的收藏」', 'Added to Saved'));
   }
 }
 window.addEventListener('storage', event => {
+  if (event.key === remembered && event.newValue === 'yes' && cloudEnabled && !sdk) resumeSync();
+  if (cloud?.ready) return;
   if (event.key !== savedKey && event.key !== null) return;
   try { saved = loadSaved(); storageError = false } catch { storageError = true }
   refreshSaved();
@@ -7809,6 +8148,7 @@ $('#export').onclick = () => {
 };
 $('#import').onclick = () => $('#backup').click();
 $('#backup').onchange = async event => {
+  const account = cloud?.ready ? cloud : null;
   const file = event.target.files[0];
   event.target.value = '';
   if (!file) return;
@@ -7821,7 +8161,9 @@ $('#backup').onchange = async event => {
     return;
   }
   let added = 0;
-  if (changeSaved(next => {
+  if (account !== (cloud?.ready ? cloud : null)) return;
+  if (account && !confirm(t('将文件中的收藏合并到 '+signedUser.email+' 的云端收藏？', 'Merge file into cloud saves for '+signedUser.email+'?'))) return;
+  if (await changeSaved(next => {
     for (const [key, row] of incoming) {
       if (next.has(key)) continue;
       next.set(key, row);
@@ -7924,6 +8266,7 @@ function showFeed() {
   for (const button of document.querySelectorAll('.feed')) button.setAttribute('aria-pressed', button.id === feed);
   $('#focus-note').hidden = feed !== 'focus';
   $('#saved-tools').hidden = feed !== 'saved';
+  renderCloud();
   for (const entry of savedEntries) if (entry.summary) observer.unobserve(entry.summary);
   savedEntries = feed === 'saved'
     ? [...saved.values()].sort((a,b) => b.savedAt - a.savedAt).map(savedCard) : [];
@@ -7992,7 +8335,7 @@ $('#reset').onclick = () => {
   search.focus({preventScroll: true});
 };
 document.addEventListener('keydown', event => {
-  if (event.key === '/' && event.target !== search && !event.ctrlKey && !event.altKey && !event.metaKey) {
+  if (!authDialog.open && event.key === '/' && event.target !== search && !event.ctrlKey && !event.altKey && !event.metaKey) {
     event.preventDefault();
     window.scrollTo(0, 0);
     search.focus();
@@ -8132,6 +8475,7 @@ refreshButton.onclick = async () => {
   }
 };
 applyLanguage();
+try { if (cloudEnabled && localStorage.getItem(remembered)==='yes') resumeSync() } catch {}
 </script>
 </body>
 </html>
